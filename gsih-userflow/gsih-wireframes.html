@@ -122,7 +122,7 @@ const FLOWS = [
   ['UF-13','Pembatalan Peserta (Drop-out)'],['UF-14','Tambah Role Baru'],['UF-15','Undangan Event untuk Mentor'],
   ['UF-16','Check-in Event'],['UF-17','Redeem Benefit'],['UF-18','Ecosystem Registration (by Invitation)'],
   ['UF-19','Create Program & Approval'],['UF-20','Pelaksanaan, Monitoring Program & Analitik'],['UF-21','Program Reporting & Impact Tracking'],
-  ['UF-22','Spoke Activity & Participant Management'],['UF-23','Buat Event'],['UF-24','Verifikasi & Kurasi Startup'],['UF-25','Kelola Badge'],['UF-26','Kelola Hub & Space'],['UF-27','Hub Visit'],['UF-28','Pengguna (akun external)'],['UF-29','Pengaturan › Kategori event'],['UF-30','Pengaturan › Threshold kehadiran'],['UF-31','Pengaturan › Benefit & Kuota'],['UF-33','Konten: Lowongan & Riset'],['UF-34','Scan Tiket (check-in event)'],['UF-35','Role & Akses'],['UF-36','Organizer'],['UF-37','Residents'],['UF-38','Absensi staff'],['UF-39','Email Campaign'],['UF-40','Pengaturan › Audit log'],['UF-41','Peta Persebaran'],['UF-42','Pesan (Direct Message)'],['UF-43','Konten (CMS)'],['UF-44','Ruang Belajar (publik)'],['UF-45','Mentoring']
+  ['UF-22','Spoke Activity & Participant Management'],['UF-23','Buat Event'],['UF-24','Verifikasi & Kurasi Startup'],['UF-25','Kelola Badge'],['UF-26','Kelola Hub & Space'],['UF-27','Hub Visit'],['UF-28','Pengguna (akun external)'],['UF-29','Pengaturan › Kategori event'],['UF-30','Pengaturan › Threshold kehadiran'],['UF-31','Pengaturan › Benefit & Kuota'],['UF-33','Konten: Lowongan & Riset'],['UF-34','Scan Tiket (check-in event)'],['UF-35','Role & Akses'],['UF-36','Organizer'],['UF-37','Residents'],['UF-38','Absensi staff'],['UF-39','Email Campaign'],['UF-40','Pengaturan › Audit log'],['UF-41','Peta Persebaran'],['UF-42','Pesan (Direct Message)'],['UF-43','Konten (CMS)'],['UF-44','Ruang Belajar (publik)'],['UF-45','Mentoring'],['UF-46','Lupa kata sandi']
 ];
 const ROLES = [
   {id:'founder', name:'Startup Founder', desc:'Membangun dan mengembangkan startup'},
@@ -148,7 +148,7 @@ const NEEDS = {
 
 /* Shared state. Each flow keeps its own current screen. */
 const state = {
-  flow:'UF-01', screen:{},
+  flow:'UF-01', screen:{}, fpCase:'ok', ecRows:'10', ecPage:'1', sfDlg:'none', sfMsg:'none', ivMail:'on', ivApp:'on', pfEdit:'closed', pfInfo:'closed', pfInfoMsg:'none',
   role:'founder', mentorStatus:'pending',          // UF-01
   partnerType:'funder', partnerStatus:'pending',   // UF-02
   eligible:'yes',                                  // UF-03
@@ -1265,7 +1265,7 @@ const UF04 = {
    UF-05 · Lowongan: Posting & Pencarian (EN: Job)
    ====================================================================== */
 const oppCard = (type, title, meta, go) => `<div class="border border-neutral-300 rounded p-3 flex flex-col gap-2 min-w-0">
-  <div class="flex items-center gap-2"><span class="font-mono text-[11px] text-neutral-500 uppercase">${type}</span><span class="ml-auto text-xs border border-neutral-400 rounded px-1.5" aria-label="Simpan">☆</span></div>
+  <div class="flex items-center gap-2"><span class="font-mono text-[11px] text-neutral-500 uppercase">${type}</span></div>
   <span class="text-sm font-medium">${title}</span><span class="text-xs text-neutral-500">${meta}</span>${lines(1,['w-3/4'])}<div class="pt-1">${btn('Lihat detail',go,'secondary','w-full')}</div></div>`;
 const UF05 = {
   type:'Publik', name:'Lowongan: Posting & Pencarian', who:'Partner (Agung / Willy) memposting · Participant (Sari, Rani, Hendra, Budi, Ferdi) menemukan & melamar',
@@ -1329,14 +1329,14 @@ const UF05 = {
   },
   discover: {
     title:'Participant: lowongan', url:'gsih.id/lowongan', steps:'T5–T8', actor:'Participant',
-    notes:[['Penamaan','Menu "Opportunity" diganti "Lowongan" (EN: "Job") dan halaman ini hanya menampilkan lowongan kerja. Program ada di menu Program (UF-03), event di menu Event (UF-10).'],['T5','Participant membuka menu Lowongan.'],['T6','Sistem menampilkan lowongan yang cocok dengan skill di profil ("Untuk Anda").'],['T7','Search / filter (tipe, model kerja, lokasi) dan buka detail.'],['T8','Simpan lowongan (opsional, ikon ☆).']],
+    notes:[['Penamaan','Menu "Opportunity" diganti "Lowongan" (EN: "Job") dan halaman ini hanya menampilkan lowongan kerja. Program ada di menu Program (UF-03), event di menu Event (UF-10).'],['T5','Participant membuka menu Lowongan.'],['T6','Sistem menampilkan lowongan yang cocok dengan skill di profil ("Untuk Anda").'],['T7','Search / filter (tipe, model kerja, lokasi) dan buka detail.'],['T8','Fitur simpan lowongan (bookmark) belum diputuskan, sementara tidak ditampilkan.']],
     render: () => `
       ${appHeader(avatar('Sari'))}
       <div class="px-5 py-6 flex flex-col gap-5">
         <div class="flex flex-wrap items-end gap-3"><div><h2 class="text-xl font-semibold">Lowongan</h2><p class="text-sm text-neutral-600">Lowongan kerja dari Partner GSIH yang cocok dengan skill Anda.</p></div>${isMob()?'':`<div class="ml-auto w-full sm:w-64">${field('oSearch','Cari lowongan','search','Cari posisi atau perusahaan')}</div>`}</div>
         ${isMob() ? mSearchFilter(field('oSearch','Cari lowongan','search','Cari posisi atau perusahaan'),'jobsP') + mSheet('jobsP','Filter lowongan',[['Tipe',[['Full-time',3,0],['Kontrak',1,0],['Magang',2,0]]],['Model kerja',[['On-site',1,0],['Hybrid',2,0],['Remote',3,0]]],['Lokasi',[['Jakarta',2,0],['Surabaya',1,0],['Malang',1,0],['Remote',2,0]]]],'Tampilkan 6 lowongan') : `
         <div class="flex flex-wrap items-end gap-3">${fSelect('oT','Tipe',['Semua','Full-time','Kontrak','Magang'])}${fSelect('oM','Model kerja',['Semua','On-site','Hybrid','Remote'])}${fSelect('oL','Lokasi',['Semua','Jakarta','Surabaya','Malang','Remote'])}</div>`}
-        <div class="flex gap-2 overflow-x-auto [scrollbar-width:none] [&>*]:shrink-0 [&>*]:whitespace-nowrap sm:flex-wrap border-b border-neutral-300 pb-3">${['Untuk Anda (6)','Semua (24)','Tersimpan (6)'].map((t,i)=>`<button type="button" class="chip border border-neutral-400 rounded-full px-3 py-1 text-sm" aria-pressed="${i===0}">${t}</button>`).join('')}</div>
+        <div class="flex gap-2 overflow-x-auto [scrollbar-width:none] [&>*]:shrink-0 [&>*]:whitespace-nowrap sm:flex-wrap border-b border-neutral-300 pb-3">${['Untuk Anda (6)','Semua (24)'].map((t,i)=>`<button type="button" class="chip border border-neutral-400 rounded-full px-3 py-1 text-sm" aria-pressed="${i===0}">${t}</button>`).join('')}</div>
         <p class="text-xs text-neutral-500">Berdasarkan skill: Python, SQL, Cloud</p>
         <div class="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
           ${oppCard('Full-time','Data Engineer · Telko Raya','Jakarta · Hybrid · s.d. 30 Okt','jobDetail')}
@@ -1368,7 +1368,6 @@ const UF05 = {
           ${btn(link?'Lamar di situs Telko Raya ↗':'Lamar',null,'primary','w-full')}
           ${link?`<p class="text-xs text-neutral-500">Anda akan diarahkan ke <span class="font-mono break-all">karir.telkoraya.co.id/data-engineer</span>. Lamaran diproses oleh Telko Raya.</p>`
                 :`<div class="text-sm border border-neutral-300 rounded p-3"><p class="text-xs text-neutral-500 mb-1">Kirim CV ke</p><div class="flex items-center gap-2"><span class="font-mono text-sm break-all select-all">rekrutmen@telkoraya.co.id</span>${btn('Salin',null,'secondary','ml-auto px-2 py-1')}</div></div>`}
-          ${btn('☆ Simpan',null,'secondary','w-full')}
           <div class="border-t border-neutral-200 pt-3 flex flex-col gap-2">
             <p class="font-mono text-[11px] uppercase text-neutral-500">Tentang perusahaan</p>
             <div class="flex items-center gap-2">${ph('','w-8 h-8 rounded shrink-0')}<div class="min-w-0"><p class="text-sm font-medium">PT Telko Raya</p><p class="text-xs text-neutral-500">Telekomunikasi · Jakarta · ✓ Partner Verified</p></div></div>
@@ -1495,7 +1494,7 @@ const dialogMock = (behind, title, body, actions) => `
     </div>
   </div>`;
 const notice = (t, dark=false) => `<div class="border ${dark?'border-neutral-900':'border-dashed border-neutral-500 bg-neutral-50'} rounded px-3 py-2 text-sm">${t}</div>`;
-const bell = (n) => `<span class="relative inline-flex w-8 h-8 items-center justify-center border border-neutral-400 rounded-full text-xs" aria-label="Notifikasi">◔${n?`<span class="absolute -top-1 -right-1 bg-neutral-900 text-white text-[10px] font-mono rounded-full px-1">${n}</span>`:''}</span>`;
+const bell = (n) => '';  // ikon notifikasi disembunyikan di fase ini
 const bqRows = () => [
             ['Rani Pratama','Startup Founder','Meeting Room A','24 Okt · 14.00–16.00',20241024140,'20 Okt · 10.12',2010120,'<span class="inline-block mt-0.5 font-mono text-[10px] border border-neutral-900 rounded px-1 whitespace-nowrap" title="Booking pertama untuk slot ini">#1 PERTAMA</span>',true,state.bookChannel==='walkin'?'WALK-IN':'ONLINE',`<span class="flex gap-2">${btn('Setujui',null,'primary','px-2 py-1','data-set="bkWarn:first"')}${btn('Tolak','confirmed','secondary','px-2 py-1','data-set-on-go="bookApproval:reject"')}</span>`],
             ['Agung','Corporation','Event Hall','2 Nov · 09.00–12.00',20241102090,'20 Okt · 15.47',2015470,'',false,'ONLINE','—'],
@@ -2737,27 +2736,61 @@ const UF14 = {
 /* ======================================================================
    UF-15 · Undangan Event untuk Mentor
    ====================================================================== */
+const uf15Channels = () => { const ck = (k,t,d) => `<label class="flex items-start gap-2 text-sm cursor-pointer"><input type="checkbox" data-set="${k}:${state[k]==='on'?'off':'on'}" ${state[k]==='on'?'checked':''} class="mt-0.5 accent-neutral-900"><span><span class="block">${t}</span><span class="block text-xs text-neutral-500">${d}</span></span></label>`;
+  return `<fieldset class="flex flex-col gap-2"><legend class="text-sm font-medium mb-1">Kirim lewat</legend>${ck('ivMail','✉ Email','ferdi@email.com')}${ck('ivApp','💬 Pesan di aplikasi','Masuk ke Pesan GSIH (UF-42) + notifikasi')}${state.ivMail!=='on'&&state.ivApp!=='on'?'<p class="text-xs font-medium">⚠ Pilih minimal satu kanal.</p>':''}</fieldset>`; };
+const uf15InApp = () => {
+  const ans = state.uf15Ans || 'none';
+  const card = `<div class="border-2 border-neutral-900 rounded-lg p-3 flex flex-col gap-2 bg-white max-w-sm">
+      <div class="flex items-center gap-2"><span class="font-mono text-[10px] bg-neutral-900 text-white rounded px-1.5 py-0.5">UNDANGAN MENTOR</span><span class="text-[11px] text-neutral-500 ml-auto">jawab s.d. 20 Okt</span></div>
+      <p class="text-sm font-semibold">AI Builders Meetup</p>
+      <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs"><dt class="text-neutral-500">Sesi</dt><dd>Mentoring 1:1</dd><dt class="text-neutral-500">Waktu</dt><dd>Sab, 24 Okt · 13.00–15.00</dd><dt class="text-neutral-500">Lokasi</dt><dd>Hub Malang · Ruang Kolaborasi</dd><dt class="text-neutral-500">Pengundang</dt><dd>Dimas · Hub Management</dd></dl>
+      ${ans==='none' ? `<div class="flex flex-wrap gap-2 pt-1">${btn('Terima',null,'primary','px-3 py-1.5 text-xs','data-set="uf15Ans:yes"')}${btn('Tolak','detail','secondary','px-3 py-1.5 text-xs','data-set-on-go="mentorAns:decline"')}${btn('Lihat detail','detail','ghost','px-1 py-1.5 text-xs')}</div>`
+        : `<p class="text-xs font-medium border-t border-neutral-200 pt-2">✓ Anda menerima undangan ini · ${btn('Lihat jadwal','confirmed','ghost','!p-0 text-xs underline','data-set-on-go="mentorAns:accept"')}</p>`}
+    </div>`;
+  const conv = [['Hub Malang','Undangan mentor: AI Builders Meetup','09.12',true,true],['Rani Pratama','Terima kasih untuk sesinya kemarin!','Kam',false,false],['Core Team GSIH','Pengingat: lengkapi profil mentor','Sen',false,true]];
+  return `${appHeader(avatar('Ferdi · Mentor'), ['Dasbor','Undangan','Jadwal'])}
+  <div class="px-5 py-6 max-w-5xl mx-auto w-full">
+    <div class="border border-neutral-300 rounded overflow-hidden ${isMob()?'':'grid grid-cols-[260px_minmax(0,1fr)]'} min-h-[520px]">
+      ${isMob() ? '' : `<aside class="border-r border-neutral-300 flex flex-col"><div class="p-3 border-b border-neutral-200"><p class="font-semibold text-sm">Pesan</p></div><ul class="divide-y divide-neutral-200">${conv.map(([n,m,t,on,off])=>`<li class="px-3 py-2.5 flex gap-2 ${on?'bg-neutral-100':''}">${ph('','w-9 h-9 rounded-full shrink-0')}<span class="min-w-0 flex-1"><span class="flex items-center gap-1 text-sm ${on?'font-semibold':''}">${n}${off?'<span class="font-mono text-[9px] border border-neutral-900 rounded px-1">RESMI</span>':''}<span class="ml-auto text-[11px] text-neutral-500 font-normal">${t}</span></span><span class="block text-xs text-neutral-500 truncate">${m}</span></span>${on?'<span class="w-2 h-2 rounded-full bg-neutral-900 self-center" aria-label="Belum dibaca"></span>':''}</li>`).join('')}</ul></aside>`}
+      <section class="flex flex-col min-w-0">
+        <div class="px-4 py-3 border-b border-neutral-200 flex items-center gap-2">${isMob()?'<span aria-hidden="true">←</span>':''}${ph('','w-8 h-8 rounded-full shrink-0')}<div class="min-w-0"><p class="text-sm font-semibold flex items-center gap-1">Hub Malang <span class="font-mono text-[9px] border border-neutral-900 rounded px-1">RESMI</span></p><p class="text-[11px] text-neutral-500">Pesan resmi · dikirim oleh Dimas</p></div></div>
+        <div class="flex-1 p-4 flex flex-col gap-3 bg-neutral-50">
+          <p class="text-center text-[11px] text-neutral-500">Hari ini</p>
+          <div class="flex flex-col gap-1 items-start"><div class="bg-white border border-neutral-300 rounded-lg px-3 py-2 text-sm max-w-sm">Halo Ferdi, kami ingin mengundang Anda sebagai mentor di AI Builders Meetup. Peserta banyak dari tahap MVP, cocok dengan keahlian product Anda 🙏</div>${card}<span class="text-[10px] text-neutral-500">09.12</span></div>
+          ${ans==='yes' ? `<div class="flex flex-col items-end gap-1"><div class="bg-neutral-900 text-white rounded-lg px-3 py-2 text-sm max-w-xs">✓ Menerima undangan</div><span class="text-[10px] text-neutral-500">baru saja</span></div><p class="text-center text-[11px] text-neutral-500">Sesi ditambahkan ke Jadwal Anda · Dimas sudah diberi tahu</p>` : ''}
+        </div>
+        <div class="p-3 border-t border-neutral-200 flex gap-2"><input aria-label="Tulis balasan" placeholder="Tanya dulu sebelum menjawab…" class="flex-1 min-w-0 border border-neutral-400 rounded-full px-3 py-2 text-sm"><button type="button" class="px-3 rounded-full bg-neutral-900 text-white text-sm">Kirim</button></div>
+      </section>
+    </div>
+  </div>`;
+};
 const UF15 = {
   type:'Publik', name:'Undangan Event untuk Mentor', who:'Pengundang: Hub Management (Dimas) / Core Team (Steven) · Mentor (Ferdi)',
   sim:{label:'Jawaban Mentor', key:'mentorAns', options:[['accept','Menerima'],['decline','Menolak']]},
-  order:['invite','email','detail','declined','confirmed','reminder'],
+  order:['invite','email','inapp','detail','declined','confirmed','reminder'],
   screens:{
   invite: {
     title:'Undang Mentor', url:'gsih.id/admin/event/ai-builders/pengisi', steps:'T1', actor:'Hub Management / Core Team',
-    notes:[['T1','Pengundang memilih Mentor terverifikasi dan sesi yang akan diisi.'],['Filter','Pencarian Mentor berdasar keahlian & lokasi.']],
+    notes:[['T1','Pengundang memilih Mentor terverifikasi dan sesi yang akan diisi.'],['Filter','Pencarian Mentor berdasar keahlian & lokasi.'],['Kirim lewat','Checkbox ✉ Email dan 💬 Pesan di aplikasi (UF-42), default keduanya dicentang; minimal satu harus dipilih (tombol Kirim nonaktif bila tidak ada).']],
     render: () => adminShell('Dimas · Hub Management', NAV_HUB, 'Event', dialogMock(`<h2 class="text-xl font-semibold mb-4">AI Builders Meetup · pengisi acara</h2>${lines(6)}`,
       'Undang Mentor',
       `${field('mSearch','Cari Mentor','search','Keahlian, nama, kota')}
        <ul class="flex flex-col gap-2">${[['Ferdi Kurniawan','Product · Malang',true],['Lina Hartono','Fundraising · Surabaya',false]].map(([n,m,on])=>`<li class="border ${on?'border-neutral-900':'border-neutral-300'} rounded p-2 flex items-center gap-2">${ph('','w-7 h-7 rounded-full')}<span class="text-sm">${n} <span class="text-xs text-neutral-500">· ${m}</span></span><span class="ml-auto text-xs">${on?'✓ Dipilih':''}</span></li>`).join('')}</ul>
        ${select('mSess','Sesi',['Mentoring 1:1 · 13.00–15.00','Panel diskusi · 10.00–11.00'])}
-       ${area('mMsg','Pesan','',2)}`,
-      `${btn('Kirim undangan','email')}${btn('Batal',null,'ghost')}`))
+       ${area('mMsg','Pesan','',2)}
+       ${uf15Channels()}`,
+      `${state.ivMail!=='on'&&state.ivApp!=='on' ? '<button type="button" disabled class="px-4 py-2 rounded bg-neutral-300 text-neutral-500 text-sm">Kirim undangan</button>' : btn('Kirim undangan', state.ivMail==='on'?'email':'inapp')}${btn('Batal',null,'ghost')}`))
+  },
+  inapp: {
+    title:'Undangan di Pesan (in-app)', url:'gsih.id/pesan/hub-malang', steps:'T2–T3', actor:'Sistem → Mentor', when: () => state.ivApp==='on',
+    notes:[['Kanal','Dikirim bila "Pesan di aplikasi" dicentang saat mengundang. Masuk ke Pesan (UF-42) sebagai pesan resmi dari Hub (tanpa perlu permintaan pesan) .'],['Kartu undangan','Event, sesi, waktu, lokasi, pengundang, batas jawab; tombol Terima / Tolak langsung di kartu, atau Lihat detail (03). Setelah dijawab, kartu menampilkan status.'],['Balas','Mentor bisa membalas untuk bertanya sebelum menjawab.']],
+    render: uf15InApp
   },
   email: {
-    title:'Email undangan', url:'mail.example.com', steps:'T2–T3', actor:'Sistem → Mentor',
+    title:'Email undangan', url:'mail.example.com', steps:'T2–T3', actor:'Sistem → Mentor', when: () => state.ivMail==='on',
     notes:[['T2','Sistem mengirim email undangan.'],['T3','Ferdi menerima email; tombol membuka detail undangan di GSIH.']],
     render: () => mailShell('GSIH &lt;noreply@gsih.id&gt;','Undangan menjadi Mentor: AI Builders Meetup',
-      `<p class="text-sm">Halo Ferdi,</p><p class="text-sm text-neutral-600">Hub Malang mengundang Anda sebagai Mentor pada sesi <b>Mentoring 1:1</b>, Sabtu 24 Okt, 13.00–15.00.</p><div>${btn('Lihat undangan','detail')}</div>`)
+      `<p class="text-sm">Halo Ferdi,</p><p class="text-sm text-neutral-600">Hub Malang mengundang Anda sebagai Mentor pada sesi <b>Mentoring 1:1</b>, Sabtu 24 Okt, 13.00–15.00.</p><div class="flex flex-wrap gap-3">${btn('Lihat undangan','detail')}${state.ivApp==='on'?btn('Lihat di Pesan →','inapp','ghost','px-1'):''}</div>`)
   },
   detail: {
     title:'Detail undangan', url:'gsih.id/mentor/undangan/ai-builders', steps:'T4–T6', actor:'Mentor',
@@ -2969,15 +3002,56 @@ const sfForm = (edit) => {
       <div class="max-w-xl">${sfMgrField(u)}</div>
       <div class="flex flex-wrap gap-3">${edit ? btn('Simpan perubahan','users')+btn('Batal','users','ghost') : btn('Kirim undangan','email')+btn('Batal','users','ghost')}</div>`);
 };
+/* Modal aksi menu ⋮ di daftar Staff (UF-18 › 01) */
+const sfDialog = () => {
+  const d = state.sfDlg; if (!d || d==='none') return '';
+  const u = SF_DATA[+state.sfSel] || SF_DATA[0], first = u.name.split(' ')[0], mgr = sfMgr(u), off = u.status==='Nonaktif';
+  const close = 'data-set="sfDlg:none"';
+  const shell = (title, sub, body, cta, w='max-w-lg') => `<div class="absolute inset-0 z-20 bg-neutral-900/40 flex items-start justify-center p-4 sm:p-5 pt-10" role="dialog" aria-modal="true" aria-label="${title}" data-dlg-view>
+    <div class="bg-white border border-neutral-900 rounded-lg p-5 w-full ${w} flex flex-col gap-4 shadow-lg">
+      <div class="flex items-start gap-3"><span class="w-11 h-11 shrink-0 rounded-full border border-neutral-400 bg-neutral-100 inline-flex items-center justify-center font-mono text-xs font-semibold" aria-hidden="true">${u.name.split(' ').map(x=>x[0]).slice(0,2).join('')}</span><div class="min-w-0"><h3 class="text-lg font-semibold">${title}</h3><p class="text-xs text-neutral-500">${sub}</p></div><button type="button" ${close} class="ml-auto text-lg leading-none" aria-label="Tutup">×</button></div>
+      ${body}
+      <div class="flex flex-wrap gap-3">${cta}${btn('Batal',null,'ghost','',close)}</div>
+    </div></div>`;
+  if (d==='view') { const t = auditTrail(+state.sfSel, 'sf');
+    return shell(u.name, `${u.title} · ${u.role} · ${u.hub}`, `
+      <div class="flex flex-wrap gap-1.5">${sfStatusPill(u.status)}${pill(u.role.toUpperCase())}</div>
+      <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-2 text-sm">${[['Email',u.email],['Telepon',u.phone],['Jabatan',u.title],['Role',u.role],['Hub / unit',u.hub],['Atasan langsung',mgr?mgr.name+' · '+mgr.title:'—'],['Login terakhir',u.status==='Aktif'?'Hari ini, 08.47 WIB':'—'],['Bergabung','12 Mar 2025']].map(([k,v])=>`<dt class="text-neutral-500">${k}</dt><dd class="min-w-0 break-all">${v}</dd>`).join('')}</dl>
+      <div class="border-t border-neutral-200 pt-3 grid gap-3 sm:grid-cols-2 text-xs"><div><p class="font-mono text-[10px] uppercase text-neutral-500">Dibuat</p><p>${t.created[0]}</p><p>oleh <b class="font-medium">${t.created[1][0]}</b> · ${t.created[1][1]}</p></div><div><p class="font-mono text-[10px] uppercase text-neutral-500">Terakhir diperbarui</p><p>${t.updated[0]}</p><p>oleh <b class="font-medium">${t.updated[1][0]}</b> · ${t.updated[1][1]}</p></div></div>`,
+      `${btn('Ubah data','editStaff','primary','',`data-set-on-go="sfSel:${state.sfSel},sfDlg:none"`)}${btn('Atur role & akses',null,'secondary','','data-set="sfDlg:role"')}`); }
+  if (d==='role') { const PM = [['Event & program','Buat, ubah, ajukan event/program',true],['Approval booking space','Setujui / tolak booking Hub',u.role!=='Spoke'],['Pengguna external','Lihat, peringatkan, suspend',u.role!=='Spoke'],['Absensi staff','Lihat & tarik data absensi',u.role==='Core Team'||u.title==='Hub Manager'],['Konten (CMS)','Buat & terbitkan konten',u.role==='Core Team'],['Pengaturan sistem','Badge, kuota, threshold, akses',u.role==='Core Team']];
+    return shell('Atur role & akses', `${u.name} · ${u.email}`, `
+      <div class="grid gap-4 sm:grid-cols-2">${select('sfR','Role',[u.role,...['Hub Management','Spoke','Core Team','Komdigi Official'].filter(x=>x!==u.role)])}${select('sfH','Cakupan Hub / unit',[u.hub,'Nasional (semua Hub)',...['Hub Malang','Hub Jakarta','Hub Bandung'].filter(x=>x!==u.hub)])}</div>
+      <fieldset class="flex flex-col gap-2"><legend class="text-sm font-medium mb-1">Hak akses <span class="font-normal text-xs text-neutral-500">· default dari role, bisa disesuaikan per orang</span></legend>${PM.map(([t,dd,on])=>`<label class="flex items-start gap-2 text-sm"><input type="checkbox" ${on?'checked':''} class="mt-0.5 accent-neutral-900"><span><span class="block">${t}</span><span class="block text-xs text-neutral-500">${dd}</span></span></label>`).join('')}</fieldset>
+      <p class="text-xs text-neutral-500">Perubahan berlaku saat staff memuat ulang halaman dan tercatat di Audit log. Hak akses default per role diatur di Pengaturan › Role & Akses (UF-31).</p>`,
+      btn('Simpan akses',null,'primary','',`data-set="sfDlg:none|sfMsg:Role & akses ${first} disimpan."`)); }
+  if (d==='resend') return shell('Kirim ulang undangan', `${u.name} · ${u.role} · ${u.hub}`, `
+      <p class="text-sm text-neutral-700">Undangan sebelumnya dikirim <b>2 Nov 2026</b> dan belum diterima. Tautan lama akan dibatalkan dan diganti tautan baru (berlaku 7 hari).</p>
+      ${field('sfRsMail','Kirim ke','email','','Ubah bila email salah ketik',u.email)}
+      ${area('sfRsNote','Catatan tambahan (opsional)','Contoh: mohon aktifkan akun sebelum briefing Senin',2)}`,
+      btn('Kirim ulang',null,'primary','',`data-set="sfDlg:none|sfMsg:Undangan dikirim ulang ke ${u.email}. Berlaku 7 hari."`));
+  if (d==='toggle') return off
+    ? shell(`Aktifkan ${first}?`, `${u.name} · ${u.role} · ${u.hub}`, `<p class="text-sm text-neutral-700">${first} bisa login kembali dengan akses sesuai role terakhir. Email pemberitahuan dikirim otomatis.</p>`,
+        btn('Aktifkan akun',null,'primary','',`data-set="sfDlg:none|sfMsg:Akun ${first} diaktifkan kembali."`))
+    : shell(`Nonaktifkan ${first}?`, `${u.name} · ${u.role} · ${u.hub}`, `
+      <div class="border-2 border-neutral-900 rounded p-3 text-sm flex flex-col gap-1"><p class="font-medium">⚠ Dampak</p><ul class="list-disc pl-5 text-xs text-neutral-700 flex flex-col gap-0.5"><li>${first} langsung keluar dari semua sesi dan tidak bisa login.</li><li>Data & riwayat tetap tersimpan; akun bisa diaktifkan kembali.</li><li>Approval yang menunggu ${first} dialihkan ke atasan langsung${mgr?` (${mgr.name})`:''}.</li></ul></div>
+      ${select('sfOffWhy','Alasan *',['Kontrak / magang berakhir','Mengundurkan diri','Pindah unit','Lainnya'])}
+      ${area('sfOffNote','Catatan','Opsional · konteks tambahan untuk Audit log, mis. serah terima tugas ke siapa',3)}
+      ${field('sfOffDate','Berlaku mulai','date','','', '2026-11-12')}`,
+      `<button type="button" data-set="sfDlg:none|sfMsg:Akun ${first} dinonaktifkan." class="px-4 py-2 rounded bg-neutral-900 text-white text-sm font-medium">Nonaktifkan</button>`);
+  return '';
+};
 const stfPage = () => {
   const D = SF_DATA, q = (state.sfQ||'').toLowerCase();
   const all = D.filter(u => (state.sfHub==='Semua'||u.hub===state.sfHub) && (state.sfRole==='Semua'||u.role===state.sfRole) && (state.sfStatus==='Semua'||u.status===state.sfStatus) && (!q||[u.name,u.email,u.title,u.phone,u.hub,u.role].some(x=>x.toLowerCase().includes(q))));
   const per = +state.sfRows, pages = Math.max(1,Math.ceil(all.length/per)), page = Math.min(+state.sfPage,pages), rows = all.slice((page-1)*per,page*per), start = all.length?(page-1)*per+1:0;
   const hubs = [...new Set(D.map(u=>u.hub))];
   const sel = (key, label, opts) => `<div class="flex flex-col gap-1 min-w-0"><label for="sf_${key}" class="sr-only">${label}</label><select id="sf_${key}" data-filter="${key}" class="border ${state[key]!=='Semua'?'border-neutral-900 border-2':'border-neutral-400'} rounded px-3 py-2 text-sm bg-white">${opts.map(o=>`<option value="${o}" ${state[key]===o?'selected':''}>${o==='Semua'?'Semua '+label.toLowerCase():o}</option>`).join('')}</select></div>`;
-  const menu = (u,i) => hsMenu('sf'+i, [['Lihat profil','data-set="bgMenu:none"'],['Ubah data',`data-go="editStaff" data-set-on-go="sfSel:${SF_DATA.indexOf(u)},bgMenu:none"`],['Atur role & akses','data-set="bgMenu:none"'],...(u.status==='Undangan terkirim'?[['Kirim ulang undangan','data-set="bgMenu:none"']]:[]),[u.status==='Nonaktif'?'Aktifkan':'Nonaktifkan','data-set="bgMenu:none"',true]]);
+  const menu = (u,i) => { const x = SF_DATA.indexOf(u), op = (d) => `data-set="sfDlg:${d}|sfSel:${x}|bgMenu:none|sfMsg:none"`;
+    return hsMenu('sf'+i, [['Lihat profil',op('view')],['Ubah data',`data-go="editStaff" data-set-on-go="sfSel:${x},bgMenu:none"`],['Atur role & akses',op('role')],...(u.status==='Undangan terkirim'?[['Kirim ulang undangan',op('resend')]]:[]),[u.status==='Nonaktif'?'Aktifkan':'Nonaktifkan',op('toggle'),true]]); };
   const hubIco = `<span aria-hidden="true" class="text-neutral-500">⌂</span>`;
   return adminShell('Steven · Core Team', NAV_CORE, 'Pengguna', `
+    ${state.sfMsg && state.sfMsg!=='none' ? notice('✓ '+state.sfMsg, true) : ''}
     <div class="flex flex-wrap items-center gap-3"><div><h2 class="text-xl font-semibold">Staff</h2><p class="text-sm text-neutral-600">Akun internal: Hub Management, Spoke, Core Team, Komdigi Official.</p></div><div class="sm:ml-auto">${btn('+ Tambah staff','inviteForm')}</div></div>
     <div class="flex flex-wrap items-end gap-3">
       <div class="relative w-full lg:flex-1 lg:min-w-[260px]">${searchIcon}<label for="sf_q" class="sr-only">Cari staff</label><input id="sf_q" type="search" data-filter="sfQ" value="${state.sfQ}" placeholder="Cari nama, email, jabatan, telepon, hub, role…" class="w-full border border-neutral-400 rounded pl-9 pr-3 py-2 text-sm bg-white placeholder:text-neutral-400"></div>
@@ -2995,7 +3069,8 @@ const stfPage = () => {
         <span class="text-sm text-neutral-600">${start}–${Math.max(start+rows.length-1,0)} dari ${all.length} · halaman ${page} dari ${pages}</span>
         <div class="flex flex-wrap items-center gap-1 sm:ml-auto">${pagerBar('sfPage', page, pages)}</div>
       </div>
-    </section>`);
+    </section>
+    ${sfDialog()}`);
 };
 const UF18 = {
   type:'Internal', name:'Ecosystem Registration (by Invitation)', who:'Core Team Admin (pengundang) · Penerima: Spoke (Jessica) / Hub Management (Dimas) / Core Team / Komdigi Official (Sastro)',
@@ -3004,7 +3079,7 @@ const UF18 = {
   screens:{
   users: {
     title:'Admin Console: Staff', url:'gsih.id/konsol/staff', steps:'T1–T2', actor:'Core Team',
-    notes:[['T1','Core Team Admin membuka menu Staff (Tim Internal › Staff) di Admin Console.'],['T2','Klik "+ Tambah staff". Role internal hanya bisa dibuat lewat undangan.'],['Layout','Mengikuti Staff List di aplikasi berjalan: cari + filter di atas, ringkasan angka (Total staff, Aktif, Hub tercakup, Core Team / akses admin), lalu tabel "Daftar staff (x)".'],['Cari & filter','Cari nama, email, jabatan, telepon, hub, role (Enter); filter Hub, Role, Status (Aktif / Undangan terkirim / Nonaktif); "Hapus filter".'],['Tabel','No., Nama + email, Jabatan, Role (Hub / Spoke / Core Team / Komdigi), Hub, Status, menu ⋮: Lihat profil, Ubah data, Atur role & akses, Kirim ulang undangan, Nonaktifkan / Aktifkan.'],['Baris & halaman','10 / 25 / 50 / 100 baris (default 10), nomor urut berlanjut, pagination. Data contoh 42 staff.'],['Mobile','Tabel menjadi daftar bernomor dengan role & status sebagai label.']],
+    notes:[['T1','Core Team Admin membuka menu Staff (Tim Internal › Staff) di Admin Console.'],['Menu ⋮','Lihat profil (modal detail + dibuat/diperbarui oleh), Ubah data (halaman edit), Atur role & akses (modal role, cakupan Hub, hak akses per orang), Kirim ulang undangan (khusus status Undangan terkirim), Nonaktifkan / Aktifkan (konfirmasi dengan alasan, tanggal & dampak). Setiap aksi menampilkan pesan sukses.'],['T2','Klik "+ Tambah staff". Role internal hanya bisa dibuat lewat undangan.'],['Layout','Mengikuti Staff List di aplikasi berjalan: cari + filter di atas, ringkasan angka (Total staff, Aktif, Hub tercakup, Core Team / akses admin), lalu tabel "Daftar staff (x)".'],['Cari & filter','Cari nama, email, jabatan, telepon, hub, role (Enter); filter Hub, Role, Status (Aktif / Undangan terkirim / Nonaktif); "Hapus filter".'],['Tabel','No., Nama + email, Jabatan, Role (Hub / Spoke / Core Team / Komdigi), Hub, Status, menu ⋮: Lihat profil, Ubah data, Atur role & akses, Kirim ulang undangan, Nonaktifkan / Aktifkan.'],['Baris & halaman','10 / 25 / 50 / 100 baris (default 10), nomor urut berlanjut, pagination. Data contoh 42 staff.'],['Mobile','Tabel menjadi daftar bernomor dengan role & status sebagai label.']],
     render: stfPage
   },
   inviteForm: {
@@ -3638,7 +3713,7 @@ const erData = (ei) => {
   });
 };
 const erStatusPill = (s) => s==='Diterima'||s==='Terdaftar' ? pill(s.toUpperCase(),true) : s==='Menunggu kurasi' ? pill('MENUNGGU KURASI') : `<span class="font-mono text-[11px] border border-dashed border-neutral-500 rounded px-2 py-0.5 text-neutral-500 whitespace-nowrap">${s.toUpperCase()}</span>`;
-/* Detail event › tab Sertifikat & post test: penyelenggara memilih penerima */
+/* Detail event › tab Sertifikat: penyelenggara memilih penerima */
 const erCertTab = (D) => {
   const ov = state.ecDone || {};
   const H = D.filter(r=>r.att==='Hadir').map((r,i)=>({...r, i, done: i in ov ? ov[i] : i%9!==4, sent: i<3}));
@@ -3650,7 +3725,7 @@ const erCertTab = (D) => {
   const ptSel = (r) => `<label class="sr-only" for="ecpt${r.i}">Status post test ${r.name}</label><select id="ecpt${r.i}" data-ecrow="${r.i}" class="border ${r.done?'border-neutral-900':'border-dashed border-neutral-500 text-neutral-500'} rounded px-1.5 py-0.5 text-xs bg-white"><option value="1" ${r.done?'selected':''}>Sudah</option><option value="0" ${r.done?'':'selected'}>Belum</option></select>`;
   return `
     <div class="flex flex-col gap-3">
-      ${kpi([['Hadir',fmtN(H.length)],['Mengerjakan post test',fmtN(nDone),`dari ${H.length} yang hadir`],['Dipilih',fmtN(nSel)],['Sertifikat terkirim',fmtN(H.filter(r=>r.sent).length),`${H.length-H.filter(r=>r.sent).length} belum terkirim`]])}
+      ${kpi([['Hadir',fmtN(H.length)],['Dipilih',fmtN(nSel)],['Sertifikat terkirim',fmtN(H.filter(r=>r.sent).length),`${H.length-H.filter(r=>r.sent).length} belum terkirim`]])}
       ${notice('Centang peserta di kiri untuk aksi massal: tandai status post test <b>Sudah / Belum</b>, atau <b>Terbitkan sertifikat</b>. Status per peserta juga bisa diubah langsung di kolom Post test. Syarat sertifikat: hadir (check-in).')}
       ${state.ecMsg && state.ecMsg!=='none' ? notice('✓ '+state.ecMsg, true) : ''}
       <div class="flex flex-wrap items-center gap-2">${fs.map(x=>`<button type="button" data-set="ecF:${x}" aria-pressed="${f===x}" class="px-2.5 py-1 rounded-full border text-xs ${f===x?'bg-neutral-900 text-white border-neutral-900':'border-neutral-400'}">${x} <span class="font-mono">${x==='Semua'?H.length:H.filter(r=>st(r)===x).length}</span></button>`).join('')}</div>
@@ -3676,7 +3751,7 @@ const evManage = () => {
   const kpis = done ? [['Terdaftar',fmtN(nReg),`kuota ${quota}`],['Hadir',fmtN(hadir),`${Math.round(hadir/Math.max(active,1)*100)}% dari pendaftar aktif`],['Tidak hadir',fmtN(cnt('att','Tidak hadir')),'dihitung di Threshold kehadiran'],['Dibatalkan',fmtN(cnt('status','Dibatalkan')),'sebelum H-1']]
     : cur ? [['Pendaftar',fmtN(nReg),`kuota ${quota}`],['Diterima',fmtN(cnt('status','Diterima')),`sisa kursi ${Math.max(quota-cnt('status','Diterima'),0)}`],['Menunggu kurasi',fmtN(cnt('status','Menunggu kurasi'))],['Daftar tunggu',fmtN(cnt('status','Daftar tunggu'))]]
     : [['Terdaftar',fmtN(nReg),`kuota ${quota||'—'}`],['Sisa kursi',fmtN(Math.max(quota-active,0))],['Dibatalkan',fmtN(cnt('status','Dibatalkan'))],['Hari menuju event',status==='Terjadwal'?'5':'—']];
-  const tabs = [['peserta',`Pendaftar (${nReg})`],...(done?[['sertifikat','Sertifikat & post test']]:[]),['info','Info event']];
+  const tabs = [['peserta',`Pendaftar (${nReg})`],...(done?[['sertifikat','Sertifikat']]:[]),['info','Info event']];
   const body = state.erTab==='sertifikat' && done ? erCertTab(D) : state.erTab==='info' ? `
       <div class="grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         ${panel('Ringkasan', `<dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 text-sm"><dt class="text-neutral-500">Tanggal</dt><dd>${date}</dd><dt class="text-neutral-500">Format</dt><dd>${fmt}</dd><dt class="text-neutral-500">Lokasi</dt><dd>${venue}</dd><dt class="text-neutral-500">Pendaftaran</dt><dd>${cur?'Curated (dikurasi penyelenggara)':'Terbuka (langsung terdaftar)'}</dd><dt class="text-neutral-500">Kuota</dt><dd>${quota||'—'}</dd></dl>${lines(3)}`, 'Edit')}
@@ -3761,12 +3836,12 @@ const UF23 = {
   },
   manage: {
     title:'Detail event (pengelola) & pendaftar', url:'gsih.id/event/kelola/ai-builders-meetup', steps:'Kelola', actor:'Pengaju / Hub / Core Team',
-    notes:[['Tab Sertifikat & post test','Muncul untuk event Selesai yang menerbitkan sertifikat: ringkasan hadir / mengerjakan post test / dipilih, filter Sudah / Belum mengerjakan, daftar peserta hadir dengan status post test (tanpa nilai & kategori lulus), checkbox penerima yang ditentukan penyelenggara (centang / hapus centang), status post test bisa diubah per peserta (Sudah / Belum) atau massal lewat checkbox kiri (Tandai sudah / Tandai belum), status sertifikat Terkirim / Belum terkirim, lalu "Terbitkan sertifikat (n)" untuk yang dicentang.'],['Akses','Klik nama event di daftar Event (atau "Kelola & lihat pendaftar" di tampilan Card). Pilih event lain di daftar untuk melihat status berbeda.'],['Header','Banner, status, format, curated, tanggal & lokasi. Aksi menyesuaikan status: Edit event, Lihat halaman publik (UF-10), Tutup pendaftaran (terjadwal), Buat laporan (selesai, UF-21).'],['Ringkasan','Angka kunci per status: event selesai (terdaftar, hadir, tidak hadir, dibatalkan); curated (pendaftar, diterima, menunggu kurasi, daftar tunggu); terbuka (terdaftar, sisa kursi).'],['Tab Pendaftar','Tabel pendaftar: No., nama + role + email, tanggal daftar, mode (hybrid), status pendaftaran, kehadiran (dari check-in UF-16, setelah event), aksi Profil · Terima/Tolak (curated) · Batalkan. Cari nama/email, filter status/kehadiran/mode, 10/25/50/100 baris + pagination, Unduh CSV, Kirim pengumuman.'],['Curated','Contoh: Kelas Legal Startup. Banner "x pendaftar menunggu kurasi" memfilter antrean kurasi (aturan sama dengan UF-10).'],['Kosong','Event draf / menunggu approval belum punya pendaftar.']],
+    notes:[['Tab Sertifikat','Muncul untuk event Selesai yang menerbitkan sertifikat: ringkasan hadir / dipilih / sertifikat terkirim, filter Sudah / Belum mengerjakan, daftar peserta hadir dengan status post test (tanpa nilai & kategori lulus), checkbox penerima yang ditentukan penyelenggara (centang / hapus centang), status post test bisa diubah per peserta (Sudah / Belum) atau massal lewat checkbox kiri (Tandai sudah / Tandai belum), status sertifikat Terkirim / Belum terkirim, lalu "Terbitkan sertifikat (n)" untuk yang dicentang.'],['Akses','Klik nama event di daftar Event (atau "Kelola & lihat pendaftar" di tampilan Card). Pilih event lain di daftar untuk melihat status berbeda.'],['Header','Banner, status, format, curated, tanggal & lokasi. Aksi menyesuaikan status: Edit event, Lihat halaman publik (UF-10), Tutup pendaftaran (terjadwal), Buat laporan (selesai, UF-21).'],['Ringkasan','Angka kunci per status: event selesai (terdaftar, hadir, tidak hadir, dibatalkan); curated (pendaftar, diterima, menunggu kurasi, daftar tunggu); terbuka (terdaftar, sisa kursi).'],['Tab Pendaftar','Tabel pendaftar: No., nama + role + email, tanggal daftar, mode (hybrid), status pendaftaran, kehadiran (dari check-in UF-16, setelah event), aksi Profil · Terima/Tolak (curated) · Batalkan. Cari nama/email, filter status/kehadiran/mode, 10/25/50/100 baris + pagination, Unduh CSV, Kirim pengumuman.'],['Curated','Contoh: Kelas Legal Startup. Banner "x pendaftar menunggu kurasi" memfilter antrean kurasi (aturan sama dengan UF-10).'],['Kosong','Event draf / menunggu approval belum punya pendaftar.']],
     render: evManage
   },
   form: {
     title:'Data event', url:'gsih.id/event/baru', steps:'T5–T6', actor:'Pengaju',
-    notes:[['T5','Mengisi info utama (nama, kategori, tag, penyelenggara, jenis pendaftaran), lokasi & penanggung jawab (Hub venue, PIC GSIH, PIC Partner, dukungan GSIH), jadwal & kuota, media (banner 3:1, poster 4:5), poin & badge, sertifikat (opsional).'],['Sertifikat','Section opsional di akhir form: aktifkan bila event menerbitkan sertifikat, lalu unggah template per jenis (Kehadiran / Pembicara / Kelulusan) dan atur syarat & waktu terbit. Tersedia juga saat Edit event.'],['Post test','Hanya checkbox "Ada post test" di section Sertifikat, tanpa pengaturan aturan (nilai lulus, durasi, kesempatan, dll.). Syarat terbit sertifikat hanya Hadir (check-in UF-16).'],['Penerima sertifikat','Otomatis (semua yang hadir) atau Dipilih penyelenggara: penyelenggara mencentang penerima lalu menerbitkan di Detail event › tab Sertifikat & post test.'],['Selaras aplikasi berjalan','Field Organizer, Place/Hub, PIC GSIH, PIC Partner, Support from GSIH dan ukuran poster 1080×1350 mengikuti form Create Event di app.garudaspark.id. Document URL laporan diisi setelah event di UF-21; status Draft/Publish/Closed diganti alur: Simpan draf → approval → tayang → Tutup pendaftaran.'],['T6','Format: online / offline / hybrid menentukan langkah berikutnya.'],['Pemetaan','Label ↗ menunjukkan bagian halaman detail event (UF-10 › 02) yang terisi oleh field tersebut.'],['Curated','Memilih "Curated" memunculkan target audience & kriteria kurasi (dipakai di UF-10).']],
+    notes:[['T5','Mengisi info utama (nama, kategori, tag, penyelenggara, jenis pendaftaran), lokasi & penanggung jawab (Hub venue, PIC GSIH, PIC Partner, dukungan GSIH), jadwal & kuota, media (banner 3:1, poster 4:5), poin & badge, sertifikat (opsional).'],['Sertifikat','Section opsional di akhir form: aktifkan bila event menerbitkan sertifikat, lalu unggah template per jenis (Kehadiran / Pembicara / Kelulusan) dan atur syarat & waktu terbit. Tersedia juga saat Edit event.'],['Post test','Hanya checkbox "Ada post test" di section Sertifikat, tanpa pengaturan aturan (nilai lulus, durasi, kesempatan, dll.). Syarat terbit sertifikat hanya Hadir (check-in UF-16).'],['Penerima sertifikat','Otomatis (semua yang hadir) atau Dipilih penyelenggara: penyelenggara mencentang penerima lalu menerbitkan di Detail event › tab Sertifikat.'],['Selaras aplikasi berjalan','Field Organizer, Place/Hub, PIC GSIH, PIC Partner, Support from GSIH dan ukuran poster 1080×1350 mengikuti form Create Event di app.garudaspark.id. Document URL laporan diisi setelah event di UF-21; status Draft/Publish/Closed diganti alur: Simpan draf → approval → tayang → Tutup pendaftaran.'],['T6','Format: online / offline / hybrid menentukan langkah berikutnya.'],['Pemetaan','Label ↗ menunjukkan bagian halaman detail event (UF-10 › 02) yang terisi oleh field tersebut.'],['Curated','Memilih "Curated" memunculkan target audience & kriteria kurasi (dipakai di UF-10).']],
     render: () => { state.evEdit='0'; return uf23Form(); }
   },
   formEdit: {
@@ -3963,9 +4038,12 @@ const UF25 = {
    + section khusus per role.
    ====================================================================== */
 const roleCard = (k, t, meta, cta) => `<div class="w-[72%] shrink-0 snap-start sm:w-auto border border-neutral-300 rounded p-3 flex flex-col gap-2 min-w-0">${ph(k,'aspect-video w-full rounded-sm')}<span class="font-mono text-[11px] text-neutral-500 uppercase">${k}</span><span class="text-sm font-medium">${t}</span><span class="text-xs text-neutral-500">${meta}</span><div class="pt-1 mt-auto">${btn(cta||'Lihat detail',null,'secondary','w-full')}</div></div>`;
+/* Tautan "Lihat semua" per section rekomendasi */
+const recoAll = (title) => { const m = /lowongan/i.test(title) ? ['Semua lowongan','UF-05','discover'] : /event|pelatihan/i.test(title) ? ['Semua event','UF-10','list'] : /program/i.test(title) ? ['Semua program','UF-03','catalog'] : null;
+  return m ? `<button type="button" data-flow="${m[1]}" data-flow-screen="${m[2]}" class="ml-auto text-xs underline whitespace-nowrap">${m[0]} →</button>` : ''; };
 const recoRow = (title, basis, cards) => `
   <section class="flex flex-col gap-3 min-w-0">
-    <div class="flex flex-wrap items-baseline justify-between gap-2"><h3 class="text-sm font-semibold">${title}</h3><span class="text-xs text-neutral-500">${basis}</span></div>
+    <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1"><h3 class="text-sm font-semibold">${title}</h3><span class="text-xs text-neutral-500">${basis}</span>${recoAll(title)}</div>
     <div class="flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-px-5 -mx-5 px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-3 sm:overflow-visible" role="region" aria-label="${title}, geser untuk melihat lainnya">${cards.map(c=>roleCard(...c)).join('')}</div>
     <div class="flex justify-center gap-1.5 sm:hidden" aria-hidden="true">${cards.map((_,i)=>`<span class="h-1.5 rounded-full ${i===0?'w-4 bg-neutral-900':'w-1.5 bg-neutral-300'}"></span>`).join('')}</div>
   </section>`;
@@ -3979,15 +4057,13 @@ const ROLE_DASH = {
   talent: {
     code:'UF-01-1', name:'Digital Talent', person:'Sari Wulandari', email:'sari@email.com',
     interests:'Data & AI, Cloud',
-    kpi:[['Event diikuti','4'],['Lowongan tersimpan','6'],['Sertifikasi','2'],['Poin','320']],
+    kpi:[['Event diikuti','4'],['Lowongan sesuai skill','12'],['Sertifikasi','2'],['Poin','320']],
     recos:[['Lowongan untuk Anda','Skill: Python, SQL, Cloud',[['Lowongan','Data Engineer · Telko Raya','Jakarta · Hybrid · s.d. 30 Okt','Lihat lowongan'],['Lowongan','Cloud Support Intern · Nusantara Ventures','Remote · s.d. 12 Nov','Lihat lowongan'],['Lowongan','Junior Data Analyst · KasirKu','Surabaya · s.d. 20 Nov','Lihat lowongan']]],
            ['Pelatihan & event','Minat: Data & AI, Cloud',[['Program','Sertifikasi Cloud Fundamentals','Online · 4 minggu','Daftar'],['Event','AI Builders Meetup','24 Okt · Hub Malang','Gabung'],['Event','Career Day Digital Talent','2 Nov · Hub Bandung','Gabung']]]],
     panels: () => [
-      panel('Perjalanan skill', `<div class="grid gap-4 sm:grid-cols-2">${meter('Data & AI',70,'2 dari 3 modul inti selesai')}${meter('Cloud',40,'Lanjutkan Sertifikasi Cloud Fundamentals')}</div>`,'Kelola skill'),
-      panel('Lowongan tersimpan', simpleList([['Data Engineer','Telko Raya · tayang s.d. 30 Okt',pill('5 HARI LAGI')],['UI/UX Intern','BelajarAI · tayang s.d. 8 Nov',''],['Product Analyst','Panen.id · tayang s.d. 15 Nov',''],['Cloud Support Intern','Nusantara Ventures · tayang s.d. 20 Nov','']]).replace('<ul class="flex flex-col gap-2">','<ul class="grid gap-3 sm:grid-cols-2">'),'Lihat semua (6)'),
     ],
     agenda:[['Kam, 24 Okt · 09.00','AI Builders Meetup · Hub Malang','TERDAFTAR'],['Sel, 29 Okt · 19.00','Webinar Keamanan Siber UMKM','ONLINE']],
-    notes:[['Fokus','Karier & skill: lowongan sesuai skill, pelatihan/sertifikasi, event networking.'],['Section khusus','Perjalanan skill (progress per bidang minat) dan lowongan tersimpan yang masa tayangnya paling dekat berakhir.'],['Sumber rekomendasi','Interest saat profiling (UF-01) + skill di profil.']]
+    notes:[['Fokus','Karier & skill: lowongan sesuai skill, pelatihan/sertifikasi, event networking.'],['Sumber rekomendasi','Interest saat profiling (UF-01) + skill di profil.']]
   },
   sme: {
     code:'UF-01-2', name:'SME Owner', person:'Hendra Wijaya', email:'hendra@kopisari.id',
@@ -4073,7 +4149,7 @@ const participationPanel = (id) => {
     : `<p class="text-xs text-neutral-500">✓ Kehadiran Anda baik. Pertahankan di atas ${ATT_TH.warn}%.</p>`;
   return `
   <section class="border ${lvl==='normal'?'border-neutral-300':'border-neutral-900 border-2'} rounded p-4 flex flex-col gap-3 min-w-0">
-    <div class="flex flex-wrap items-center gap-2"><h3 class="text-sm font-semibold">Kehadiran event</h3><span class="ml-auto text-xs underline">Lihat riwayat</span></div>
+    <div class="flex flex-wrap items-center gap-2"><h3 class="text-sm font-semibold">Kehadiran event</h3>${F() && F().screens.account ? `<button type="button" data-go="account" data-set-on-go="pfTab:riwayat,pfHist:Check-in event,pfDel:closed" class="ml-auto text-xs underline">Lihat riwayat</button>` : '<span class="ml-auto text-xs underline">Lihat riwayat</span>'}</div>
     ${simBar('Simulasi','attSim',[['normal','≥ 75%'],['warn','50–74% (warning)'],['alert','< 50% (alert)']])}
     <div class="flex flex-col gap-1">
       <p class="flex items-baseline gap-2"><span class="text-3xl font-semibold font-mono">${pct}%</span><span class="text-sm font-medium">kehadiran</span>${lvl!=='normal'?`<span class="ml-auto">${pill(lvl==='warn'?'WARNING':'ALERT', lvl==='alert')}</span>`:''}</p>
@@ -4083,7 +4159,7 @@ const participationPanel = (id) => {
     ${msg}
   </section>`;
 };
-const PARTICIPATION_NOTE = ['Kehadiran event','Persentase hadir dari event yang didaftar (dihitung dari check-in UF-16; pembatalan sebelum H-1 lewat UF-13 tidak dihitung). Threshold diatur Core Team, default: < 75% tampil warning, < 50% tampil alert. Konsekuensi: kuota gratis booking space dikurangi 50% (warning) atau diblokir (alert), diatur di Pengaturan › Threshold kehadiran (UF-30). Warning/alert juga dikirim sebagai notifikasi.'];
+const PARTICIPATION_NOTE = ['Kehadiran event','"Lihat riwayat" membuka Profil saya › tab Riwayat dengan filter Check-in event. Persentase hadir dari event yang didaftar (dihitung dari check-in UF-16; pembatalan sebelum H-1 lewat UF-13 tidak dihitung). Threshold diatur Core Team, default: < 75% tampil warning, < 50% tampil alert. Konsekuensi: kuota gratis booking space dikurangi 50% (warning) atau diblokir (alert), diatur di Pengaturan › Threshold kehadiran (UF-30). Warning/alert juga dikirim sebagai notifikasi.'];
 Object.values(ROLE_DASH).forEach(r=>r.notes.push(PARTICIPATION_NOTE));
 
 const roleLogin = (r) => `
@@ -4093,7 +4169,7 @@ const roleLogin = (r) => `
       <div><h2 class="text-xl font-semibold">Masuk ke GSIH</h2><p class="text-sm text-neutral-600">Gunakan akun yang Anda daftarkan.</p></div>
       ${field('lgEmail','Email','email','','',r.email)}
       ${field('lgPass','Kata sandi','password','','','••••••••')}
-      <div class="flex items-center justify-between text-sm"><label class="flex items-center gap-2"><input type="checkbox" class="accent-neutral-900" checked> Ingat saya</label><span class="underline">Lupa kata sandi?</span></div>
+      <div class="flex items-center justify-between text-sm"><label class="flex items-center gap-2"><input type="checkbox" class="accent-neutral-900" checked> Ingat saya</label><button type="button" data-flow="UF-46" data-flow-screen="request" class="underline">Lupa kata sandi?</button></div>
       ${btn('Masuk','dashboard','primary','w-full')}
     </div>`,'max-w-md')}`;
 
@@ -5231,11 +5307,30 @@ const pfShell = (code, inner) => {
   return `${appHeader(`${bell(2)}${avatar(r.person.split(' ')[0])}`, nav)}<div class="px-5 py-6 max-w-5xl mx-auto w-full flex flex-col gap-4">${inner}</div>`;
 };
 const pfMenuItem = (label, sub, attrs, danger=false) => `<li><button type="button" ${attrs} class="w-full text-left flex items-center gap-3 px-3 py-3 hover:bg-neutral-50 ${danger?'font-semibold':''}"><span class="min-w-0 flex-1"><span class="block text-sm">${label}</span>${sub?`<span class="block text-xs text-neutral-500">${sub}</span>`:''}</span><span aria-hidden="true">›</span></button></li>`;
+/* Modal Edit profil (data dasar akun external) */
+const pfEditModal = (r, p) => `<div class="absolute inset-0 z-20 bg-neutral-900/40 flex items-start justify-center p-4 pt-10" role="dialog" aria-modal="true" aria-label="Edit profil" data-dlg-view>
+    <div class="bg-white border border-neutral-900 rounded w-full max-w-lg p-5 flex flex-col gap-4 shadow-[4px_4px_0_0_#171717]">
+      <div class="flex items-start gap-2"><div><h3 class="font-semibold">Edit profil</h3><p class="text-xs text-neutral-500">Data dasar akun Anda. Info khusus role diubah di tab Ringkasan.</p></div><button type="button" data-set="pfEdit:closed" class="ml-auto text-lg leading-none" aria-label="Tutup">×</button></div>
+      <div class="flex items-center gap-3">${p.photo ? ph('Foto','w-16 h-16 rounded-full shrink-0') : `<span class="w-16 h-16 rounded-full border-2 border-neutral-900 bg-neutral-100 flex items-center justify-center text-lg font-semibold font-mono shrink-0" aria-hidden="true">${pfInitials(r.person)}</span>`}<div class="flex flex-col gap-1">${btn(p.photo?'Ganti foto':'Unggah foto',null,'secondary','px-3 py-1.5 text-sm self-start')}<span class="text-xs text-neutral-500">JPG/PNG, persegi, maks. 2 MB${p.photo?' · <button type="button" class="underline">Hapus foto</button>':''}</span></div></div>
+      ${field('peName','Nama lengkap *','text','','',r.person)}
+      ${field('peTitle','Headline','text','Contoh: Data Analyst di …','Tampil di bawah nama pada profil & kartu peserta',p.title)}
+      <div class="grid gap-4 sm:grid-cols-2">${select('peCity','Kota / domisili *',[p.city,'Surabaya','Bandung','Jakarta','Yogyakarta'])}${select('peHub','Hub lokal',[p.hub,'Hub Bandung','Hub Jakarta','Hub Yogyakarta'])}</div>
+      ${area('peBio','Bio singkat','Ceritakan diri Anda dalam 1–2 kalimat (maks. 200 karakter)',2)}
+      ${field('peLi','LinkedIn / portofolio','url','https://linkedin.com/in/…')}
+      <div class="border-t border-neutral-200 pt-3 flex flex-col gap-3"><p class="text-xs font-medium text-neutral-500 uppercase tracking-wide">Kontak · privat</p>
+        <div class="flex flex-col gap-1"><span class="text-sm font-medium">Email</span><p class="border border-neutral-300 bg-neutral-50 rounded px-3 py-2 text-sm text-neutral-600 break-all">${r.email}</p><span class="text-[11px] text-neutral-500">🔒 Email dipakai untuk login. Ubah lewat verifikasi ulang · <button type="button" class="underline">Ganti email</button></span></div>
+        ${field('pePhone','No. HP / WhatsApp','tel','','Dipakai untuk notifikasi & verifikasi',p.phone)}
+      </div>
+      <div class="flex flex-wrap gap-3">${btn('Simpan perubahan',null,'primary','','data-set="pfEdit:closed|pfMsg:edit"')}${btn('Batal',null,'ghost','','data-set="pfEdit:closed"')}</div>
+    </div>
+  </div>`;
 const pfAccount = (code) => {
   const r = pfSrc(code), p = PROFILE_INFO[code], ext = !p.internal;
   const rows = [['Email', r.email],['No. HP', p.phone],['Kota', p.city],[ext?'Hub lokal':'Lingkup', p.hub],['Bahasa', state.lang==='en'?'English':'Bahasa Indonesia'],['Terdaftar sejak', p.joined],['Login terakhir','Hari ini, 09.12 WIB']];
   return pfShell(code, `
     ${state.pfMsg==='pw'?notice('✓ Kata sandi berhasil diubah. Gunakan kata sandi baru saat login berikutnya.', true):''}
+    ${state.pfMsg==='edit'?notice('✓ Profil berhasil diperbarui.', true):''}
+    ${ext && state.pfEdit==='open' ? pfEditModal(r, p) : ''}
     <div class="flex items-center gap-2">${btn('← Dashboard','dashboard','ghost','!p-0','data-set-on-go="pfMsg:none"')}</div>
     <h2 class="text-xl font-semibold">Profil saya</h2>
     <div class="grid gap-4 md:grid-cols-[300px_minmax(0,1fr)]">
@@ -5247,7 +5342,7 @@ const pfAccount = (code) => {
           <p class="text-sm text-neutral-600">${p.title}</p>
           <div class="flex flex-wrap justify-center gap-1.5">${pill(p.role.toUpperCase(), true)}${p.verified?pill('✓ TERVERIFIKASI'):''}${p.internal?pill('INTERNAL'):''}</div>
           <p class="text-xs text-neutral-500">Terdaftar sejak ${p.joined}</p>
-          ${ext?btn('Edit profil',null,'secondary','w-full mt-2'):''}
+          ${ext?btn('Edit profil',null,'secondary','w-full mt-2','data-set="pfEdit:open|pfMsg:none"'):''}
         </section>
         ${ext ? pfPublicCard(code) : ''}
         <nav aria-label="Menu akun" class="border border-neutral-300 rounded overflow-hidden">
@@ -5377,22 +5472,20 @@ const PF_CERTS = [
 const PF_EV_NOCERT = 4;  // event dihadiri yang tidak menerbitkan sertifikat
 const pfCerts = () => {
   const kinds = ['Semua','Kehadiran','Kelulusan','Pembicara'], f = kinds.includes(state.pfCertF) ? state.pfCertF : 'Semua';
-  const L = PF_CERTS.filter(c=>f==='Semua'||c.kind===f), done = PF_CERTS.filter(c=>c.st==='Terbit').length;
-  const acts = (c) => c.st==='Terbit'
-    ? `<div class="flex flex-wrap gap-x-3 gap-y-1 text-xs"><button type="button" class="underline">Lihat</button><button type="button" class="underline">⤓ Unduh PDF</button><button type="button" class="underline">Bagikan ke LinkedIn</button></div>`
-    : `<p class="text-xs text-neutral-500">Sertifikat terbit maks. 7 hari setelah event (setelah laporan event disetujui).</p>`;
+  const C = PF_CERTS.filter(c=>c.st==='Terbit'), L = C.filter(c=>f==='Semua'||c.kind===f);
+  const acts = () => `<div class="flex flex-wrap gap-x-3 gap-y-1 text-xs"><button type="button" class="underline">Lihat</button><button type="button" class="underline">⤓ Unduh PDF</button><button type="button" class="underline">Bagikan ke LinkedIn</button></div>`;
   return `
   <section class="border border-neutral-300 rounded p-4 flex flex-col gap-3 min-w-0">
-    <div class="flex flex-wrap items-center gap-2"><h3 class="text-sm font-semibold">Sertifikat saya</h3><span class="font-mono text-xs text-neutral-500">${done} terbit · ${PF_CERTS.length-done} diproses</span></div>
-    <div class="flex flex-wrap gap-2" role="group" aria-label="Jenis sertifikat">${kinds.map(k=>{ const n = k==='Semua'?PF_CERTS.length:PF_CERTS.filter(c=>c.kind===k).length; return `<button type="button" data-set="pfCertF:${k}" aria-pressed="${f===k}" class="px-3 py-1 rounded-full border text-xs ${f===k?'bg-neutral-900 text-white border-neutral-900':'border-neutral-400 bg-white'}">${k} <span class="font-mono ${f===k?'text-neutral-300':'text-neutral-500'}">${n}</span></button>`; }).join('')}</div>
+    <div class="flex flex-wrap items-center gap-2"><h3 class="text-sm font-semibold">Sertifikat saya</h3><span class="font-mono text-xs text-neutral-500">${C.length} sertifikat</span></div>
+    <div class="flex flex-wrap gap-2" role="group" aria-label="Jenis sertifikat">${kinds.map(k=>{ const n = k==='Semua'?C.length:C.filter(c=>c.kind===k).length; return `<button type="button" data-set="pfCertF:${k}" aria-pressed="${f===k}" class="px-3 py-1 rounded-full border text-xs ${f===k?'bg-neutral-900 text-white border-neutral-900':'border-neutral-400 bg-white'}">${k} <span class="font-mono ${f===k?'text-neutral-300':'text-neutral-500'}">${n}</span></button>`; }).join('')}</div>
     ${L.length ? `<ul class="flex flex-col gap-3">${L.map(c=>`
-      <li class="border ${c.st==='Terbit'?'border-neutral-300':'border-dashed border-neutral-400'} rounded p-3 flex gap-3 min-w-0">
-        <div class="w-16 h-12 sm:w-20 sm:h-14 shrink-0 border border-neutral-400 rounded bg-neutral-50 flex flex-col items-center justify-center gap-0.5" aria-hidden="true"><span class="text-base leading-none">${c.st==='Terbit'?'🎓':'⏳'}</span><span class="font-mono text-[8px] uppercase text-neutral-500">${c.kind}</span></div>
+      <li class="border border-neutral-300 rounded p-3 flex gap-3 min-w-0">
+        <div class="w-16 h-12 sm:w-20 sm:h-14 shrink-0 border border-neutral-400 rounded bg-neutral-50 flex flex-col items-center justify-center gap-0.5" aria-hidden="true"><span class="text-base leading-none">🎓</span><span class="font-mono text-[8px] uppercase text-neutral-500">${c.kind}</span></div>
         <div class="min-w-0 flex-1 flex flex-col gap-1">
-          <div class="flex items-start gap-2"><p class="text-sm font-medium min-w-0 flex-1">${c.ev}</p><span class="shrink-0">${c.st==='Terbit'?pill('TERBIT',true):'<span class="font-mono text-[11px] border border-dashed border-neutral-900 rounded px-2 py-0.5 whitespace-nowrap">DIPROSES</span>'}</span></div>
+          <p class="text-sm font-medium min-w-0">${c.ev}</p>
           <p class="text-xs text-neutral-500">Sertifikat ${c.kind.toLowerCase()} · ${c.org} · ${c.hub} · ${c.date}</p>
-          ${c.st==='Terbit' ? `<p class="text-[11px] text-neutral-500">No. <span class="font-mono break-all">${c.no}</span> · <span class="underline">verifikasi</span></p>` : ''}
-          ${acts(c)}
+          <p class="text-[11px] text-neutral-500">No. <span class="font-mono break-all">${c.no}</span> · <span class="underline">verifikasi</span></p>
+          ${acts()}
         </div>
       </li>`).join('')}</ul>` : `<p class="border border-dashed border-neutral-400 rounded p-6 text-center text-sm text-neutral-500">Belum ada sertifikat ${f.toLowerCase()}.</p>`}
     <p class="text-xs text-neutral-500">Sertifikat hanya diberikan untuk event yang menerbitkan sertifikat (diatur penyelenggara saat membuat event) dan status kehadiran Anda <b>HADIR</b> (check-in, UF-16). ${PF_EV_NOCERT} event lain yang Anda hadiri tidak menerbitkan sertifikat. Tiap sertifikat punya nomor & tautan verifikasi publik.</p>
@@ -5404,13 +5497,37 @@ const pfSwitch = (key, label) => { const on = state[key]==='on', dis = state.pfP
   return `<button type="button" role="switch" aria-checked="${on && !dis}" ${dis?'disabled':`data-set="${key}:${on?'off':'on'}"`} class="inline-flex items-center gap-2 text-xs ${dis?'opacity-40 cursor-not-allowed':''}"><span class="w-8 h-4 rounded-full border border-neutral-900 relative ${on&&!dis?'bg-neutral-900':'bg-white'}"><span class="absolute top-0.5 ${on&&!dis?'right-0.5 bg-white':'left-0.5 bg-neutral-900'} w-2.5 h-2.5 rounded-full"></span></span>${label}</button>`; };
 const pfVisBar = (key) => key ? `<div class="flex flex-wrap items-center gap-2 border border-dashed border-neutral-400 rounded px-3 py-2 bg-neutral-50">${pfSwitch(key,'Tampilkan di profil publik')}<span class="ml-auto text-[11px] text-neutral-500">${state.pfPublic==='on'?(state[key]==='on'?'Terlihat publik':'Hanya Anda'):'Profil publik nonaktif'}</span></div>`
   : `<div class="flex items-center gap-2 border border-dashed border-neutral-400 rounded px-3 py-2 bg-neutral-50 text-xs"><span aria-hidden="true">🔒</span>Privat · tidak pernah tampil di profil publik</div>`;
+/* Modal ubah informasi role (tab Ringkasan · Profil saya external) */
+const PF_RO = { 'Skor digitalisasi':'Dihitung sistem dari asesmen digitalisasi', 'Startup':'Kelola di halaman Startup (UF-01-3)', 'Peran di startup':'Diatur Pemilik startup di tab Tim', 'Status mentor':'Diatur Core Team', 'Organisasi':'Perubahan organisasi perlu verifikasi ulang (UF-02)' };
+const PF_CHIPS = ['Skill','Keahlian','Expertise','Sektor minat','Tesis investasi','Area kerja sama'];
+const pfInfoModal = (p) => {
+  const role = p.role.replace(' · PIC','');
+  const ctl = ([k,v],i) => {
+    const id = 'pfi'+i;
+    if (PF_RO[k]) return `<div class="flex flex-col gap-1"><span class="text-sm font-medium">${k}</span><p class="border border-neutral-300 bg-neutral-50 rounded px-3 py-2 text-sm text-neutral-600">${v}</p><span class="text-[11px] text-neutral-500">🔒 ${PF_RO[k]}</span></div>`;
+    if (PF_CHIPS.includes(k)) return `<div class="flex flex-col gap-1"><span class="text-sm font-medium">${k}</span><div class="border border-neutral-400 rounded px-2 py-1.5 flex flex-wrap gap-1.5 items-center bg-white min-h-[38px]">${v.split(/,|·/).map(x=>x.trim()).filter(Boolean).map(c=>`<span class="border border-neutral-400 rounded px-2 py-0.5 text-xs">${c} <button type="button" aria-label="Hapus ${c}">×</button></span>`).join('')}<input aria-label="Tambah ${k}" placeholder="+ tambah" class="flex-1 min-w-[6rem] text-xs px-1 py-0.5 bg-transparent"></div><span class="text-[11px] text-neutral-500">Tekan Enter untuk menambah · dipakai untuk rekomendasi</span></div>`;
+    if (k==='Jenis & skala usaha') { const [a,b] = v.split('·').map(x=>x.trim()); return `<div class="grid grid-cols-2 gap-3">${select(id+'a','Jenis usaha',[a,'Fashion','Kerajinan','Jasa','Pertanian'])}${select(id+'b','Skala usaha',[b,'Kecil','Menengah'])}</div>`; }
+    if (k==='Ketersediaan') return select(id,k,[v,'1–2 jam / minggu','> 5 jam / minggu']);
+    if (k==='Pengalaman') return `<div class="flex flex-col gap-1"><label for="${id}" class="text-sm font-medium">${k}</label><div class="flex items-center border border-neutral-400 rounded bg-white w-40"><input id="${id}" type="number" value="${parseInt(v)||0}" class="w-full min-w-0 px-3 py-2 text-sm bg-transparent"><span class="px-3 text-sm text-neutral-500 border-l border-neutral-300">tahun</span></div></div>`;
+    return field(id, k, 'text', '', k==='Sertifikasi'?'Sertifikat dari event GSIH otomatis masuk tab Sertifikat':'', v);
+  };
+  return `<div class="absolute inset-0 z-20 bg-neutral-900/40 flex items-start justify-center p-4 pt-10" role="dialog" aria-modal="true" aria-label="Ubah informasi ${role}" data-dlg-view>
+    <div class="bg-white border border-neutral-900 rounded w-full max-w-lg p-5 flex flex-col gap-4 shadow-[4px_4px_0_0_#171717]">
+      <div class="flex items-start gap-2"><div><h3 class="font-semibold">Ubah informasi ${role}</h3><p class="text-xs text-neutral-500">Tampil di profil publik bila "Tampilkan di profil publik" aktif.</p></div><button type="button" data-set="pfInfo:closed" class="ml-auto text-lg leading-none" aria-label="Tutup">×</button></div>
+      ${p.extra.map(ctl).join('')}
+      <div class="flex flex-wrap gap-3">${btn('Simpan',null,'primary','','data-set="pfInfo:closed|pfInfoMsg:saved"')}${btn('Batal',null,'ghost','','data-set="pfInfo:closed"')}</div>
+    </div>
+  </div>`;
+};
 const pfTabs = (code, rows) => {
   const p = PROFILE_INFO[code], part = code.startsWith('UF-01');
   const T = [['ringkasan','Ringkasan','pfVisInfo'], ...(part?[['pengalaman','Pengalaman','pfVisExp']]:[]), ['badge','Badge','pfVisBadge'], ['sertifikat','Sertifikat','pfVisCert'], ['benefit','Benefit',null], ['riwayat','Riwayat',null]];
   const tab = T.some(t=>t[0]===state.pfTab) ? state.pfTab : 'ringkasan', cur = T.find(t=>t[0]===tab);
   const body = {
     ringkasan: `
-      ${panel(`Informasi ${p.role.replace(' · PIC','')}`, `<dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 text-sm">${p.extra.map(([k,v])=>`<dt class="text-neutral-500">${k}</dt><dd class="min-w-0">${v}</dd>`).join('')}</dl>`, 'Ubah')}
+      ${state.pfInfoMsg==='saved' ? notice('✓ Informasi '+p.role.replace(' · PIC','')+' disimpan.', true) : ''}
+      ${panel(`Informasi ${p.role.replace(' · PIC','')}`, `<dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 text-sm">${p.extra.map(([k,v])=>`<dt class="text-neutral-500">${k}</dt><dd class="min-w-0">${v}</dd>`).join('')}</dl>`, `<button type="button" data-set="pfInfo:open|pfInfoMsg:none" class="underline">Ubah</button>`)}
+      ${state.pfInfo==='open' ? pfInfoModal(p) : ''}
       ${panel('Informasi akun <span class="font-normal text-xs text-neutral-500">· privat</span>', `<dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 text-sm">${rows.map(([k,v])=>`<dt class="text-neutral-500">${k}</dt><dd class="min-w-0 break-words">${v}</dd>`).join('')}</dl><p class="text-xs text-neutral-500">Email, No. HP & data akun tidak pernah tampil di profil publik.</p>`)}
       ${part ? panel('Role', `<div class="flex flex-wrap items-center gap-2">${pill(p.role.toUpperCase(),true)}<span class="text-xs text-neutral-500">Role aktif</span></div><div>${btn('+ Tambah role',null,'secondary','','data-flow="UF-14"')}</div>`) : ''}
       ${panel('Kelengkapan profil', meter('Profil', code==='UF-01-1'?80:code==='UF-02-2'?70:90, 'Lengkapi agar rekomendasi lebih tepat'))}`,
@@ -6384,17 +6501,23 @@ const ecModal = (mode) => {
   </div>`;
 };
 const ecPage = (mode) => {
-  const q = (state.ecQ||'').toLowerCase(), rows = EC_DATA.filter(r=>!q || r[0].toLowerCase().includes(q));
+  const q = (state.ecQ||'').toLowerCase(), all = EC_DATA.filter(r=>!q || r[0].toLowerCase().includes(q));
+  const per = +state.ecRows||10, pages = Math.max(1,Math.ceil(all.length/per)), page = Math.min(+state.ecPage||1,pages), rows = all.slice((page-1)*per,page*per), start = all.length?(page-1)*per+1:0;
   const acts = (i) => `<span class="inline-flex">${btn('','edit','ghost','!p-0','data-set-on-go="ecPreset:'+EC_DATA[i][1]+'"').replace('</button>', `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-label="Ubah"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>`)}<span class="w-2"></span>${btn('','delete','ghost','!p-0').replace('</button>', `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-label="Hapus"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button>`)}</span>`;
   return adminShell('Steven · Core Team', NAV_CORE, 'Kategori event', `
     ${state.ecMsg==='saved' && mode==='list' ? notice('✓ Kategori berhasil disimpan.', true) : ''}
     <div class="flex flex-wrap items-center gap-3"><div><h2 class="text-xl font-semibold">Kategori event</h2><p class="text-sm text-neutral-600">Jenis event (Meetup, Conference, Workshop, dll.). Warna menentukan tampilan chip kategori.</p></div>
       <div class="sm:ml-auto">${btn('+ Buat kategori','create','primary','','data-set-on-go="ecPreset:0,ecName:,ecMsg:none"')}</div></div>
     <div class="w-full sm:w-72 relative">${searchIcon}<label for="ec_q" class="sr-only">Cari kategori</label><input id="ec_q" type="search" data-filter="ecQ" value="${state.ecQ}" placeholder="Cari kategori…" class="w-full border border-neutral-400 rounded pl-9 pr-3 py-2 text-sm bg-white placeholder:text-neutral-400"></div>
-    ${isMob() ? `<ul class="flex flex-col gap-2">${rows.map(([n,pi,s,c])=>{ const i = EC_DATA.findIndex(r=>r[0]===n), p = EC_PRESETS[pi]; return `<li class="border border-neutral-300 rounded p-3 flex items-center gap-3"><div class="min-w-0 flex-1 flex flex-col gap-1">${ecChip(n,p[1],p[2])}<span class="text-[11px] font-mono text-neutral-500">bg ${p[1]} · text ${p[2]} · urutan ${s} · ${c} event</span></div>${acts(i)}</li>`; }).join('')}</ul>`
-      : `<div class="border border-neutral-300 rounded overflow-x-auto"><table class="w-full text-sm min-w-[540px]"><thead class="bg-neutral-100 text-left"><tr>${['Nama','Warna','Dipakai','Urutan','Aksi'].map((t,i)=>`<th class="px-3 py-2 font-medium text-xs uppercase tracking-wide">${t}${i===0||i===3?' <span class="text-neutral-400" aria-hidden="true">↕</span>':''}</th>`).join('')}</tr></thead>
-        <tbody>${rows.map(([n,pi,s,c])=>{ const i = EC_DATA.findIndex(r=>r[0]===n), p = EC_PRESETS[pi]; return `<tr class="border-t border-neutral-200"><td class="px-3 py-2">${ecChip(n,p[1],p[2])}</td><td class="px-3 py-2 font-mono text-[11px] text-neutral-600 whitespace-nowrap">bg ${p[1]} · text ${p[2]}</td><td class="px-3 py-2 text-xs text-neutral-600">${c} event</td><td class="px-3 py-2 font-mono text-xs">${s}</td><td class="px-3 py-2">${acts(i)}</td></tr>`; }).join('')}</tbody></table></div>`}
-    <p class="text-xs text-neutral-500">${rows.length} kategori · urutan menentukan posisi di pilihan Kategori pada form Create Event (UF-23).</p>
+    ${isMob() ? `<ul class="flex flex-col gap-2">${rows.map(([n,pi,s,c])=>{ const i = EC_DATA.findIndex(r=>r[0]===n), p = EC_PRESETS[pi]; return `<li class="border border-neutral-300 rounded p-3 flex items-center gap-3"><div class="min-w-0 flex-1 flex flex-col gap-1">${ecChip(n,p[1],p[2])}<span class="text-[11px] text-neutral-500">${c} event · urutan ${s}</span></div>${acts(i)}</li>`; }).join('')}</ul>`
+      : `<div class="border border-neutral-300 rounded overflow-x-auto"><table class="w-full text-sm min-w-[440px]"><thead class="bg-neutral-100 text-left"><tr>${['No.','Nama','Dipakai','Urutan','Aksi'].map((t,i)=>`<th class="px-3 py-2 font-medium text-xs uppercase tracking-wide">${t}${i===1||i===3?' <span class="text-neutral-400" aria-hidden="true">↕</span>':''}</th>`).join('')}</tr></thead>
+        <tbody>${rows.map(([n,pi,s,c])=>{ const i = EC_DATA.findIndex(r=>r[0]===n), p = EC_PRESETS[pi]; return `<tr class="border-t border-neutral-200"><td class="px-3 py-2 font-mono text-xs text-neutral-500">${start+rows.findIndex(r=>r[0]===n)}</td><td class="px-3 py-2">${ecChip(n,p[1],p[2])}</td><td class="px-3 py-2 text-xs text-neutral-600">${c} event</td><td class="px-3 py-2 font-mono text-xs">${s}</td><td class="px-3 py-2">${acts(i)}</td></tr>`; }).join('')}</tbody></table></div>`}
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="flex items-center gap-2 text-sm"><label for="ec_rows" class="text-neutral-600">Tampilkan</label><select id="ec_rows" data-filter="ecRows" class="border border-neutral-400 rounded px-2 py-1 text-sm bg-white">${['10','25','50','100'].map(n=>`<option ${state.ecRows===n?'selected':''}>${n}</option>`).join('')}</select><span class="text-neutral-600">baris</span></div>
+      <span class="text-sm text-neutral-600">${start}–${Math.max(start+rows.length-1,0)} dari ${all.length} · halaman ${page} dari ${pages}</span>
+      <div class="flex flex-wrap items-center gap-1 sm:ml-auto">${pagerBar('ecPage', page, pages)}</div>
+    </div>
+    <p class="text-xs text-neutral-500">Urutan menentukan posisi di pilihan Kategori pada form Create Event (UF-23).</p>
     ${mode==='create' || mode==='edit' ? ecModal(mode) : ''}
     ${mode==='delete' ? `<div class="absolute inset-0 z-20 bg-neutral-900/40 flex items-start justify-center p-5 pt-24" role="dialog" aria-modal="true" aria-label="Hapus kategori"><div class="bg-white border border-neutral-900 rounded-lg p-5 w-full max-w-md flex flex-col gap-3 shadow-lg"><h3 class="text-lg font-semibold">Hapus kategori ${ecChip('Workshop','#D2E4FF','#1E40AF')}?</h3><p class="text-sm text-neutral-600">Kategori ini dipakai <b>54 event</b>. Pilih kategori pengganti untuk event tersebut sebelum menghapus.</p>${select('ecMove','Pindahkan event ke kategori',EC_DATA.filter(r=>r[0]!=='Workshop').map(r=>r[0]))}<div class="flex gap-3 justify-end">${btn('Batal','list','secondary')}${btn('Pindahkan & hapus','list','primary')}</div></div></div>` : ''}`);
 };
@@ -6403,7 +6526,7 @@ const UF29 = {
   order:['list','create','edit','delete'],
   screens:{
     list:{ title:'Daftar kategori event', url:'gsih.id/konsol/pengaturan/kategori-event', steps:'Daftar', actor:'Core Team',
-      notes:[['Akses','Sidebar › Pengaturan › Kategori event (Core Team).'],['Kolom','Nama (ditampilkan sebagai chip berwarna), kode warna latar & teks, jumlah event yang memakai, urutan, aksi Ubah & Hapus.'],['Cari','Cari nama kategori (Enter).'],['Pemakaian','Kategori muncul sebagai pilihan di form Create Event (UF-23) dan sebagai chip di kartu & halaman event.'],['Catatan wireframe','Chip & swatch sengaja berwarna karena warna adalah data yang diatur di halaman ini.']],
+      notes:[['Akses','Sidebar › Pengaturan › Kategori event (Core Team).'],['Kolom','No., Nama (ditampilkan sebagai chip berwarna), jumlah event yang memakai, urutan, aksi Ubah & Hapus. Kode warna tidak ditampilkan di tabel (diatur di modal Ubah).'],['Cari','Cari nama kategori (Enter).'],['Pagination','10/25/50/100 baris per halaman + navigasi halaman.'],['Pemakaian','Kategori muncul sebagai pilihan di form Create Event (UF-23) dan sebagai chip di kartu & halaman event.'],['Catatan wireframe','Chip & swatch sengaja berwarna karena warna adalah data yang diatur di halaman ini.']],
       render: () => ecPage('list') },
     create:{ title:'Modal buat kategori', url:'gsih.id/konsol/pengaturan/kategori-event?baru', steps:'Buat', actor:'Core Team',
       notes:[['Modal','Dibuka dari "+ Buat kategori"; halaman daftar tetap terlihat di belakang.'],['Pratinjau','Chip pratinjau berubah mengikuti nama & warna.'],['Warna siap pakai','12 kombinasi latar + teks (Abu, Hitam, Hijau, Hijau tua, Ungu, Biru muda, Biru tua, Teal, Kuning, Oranye, Merah, Pink); klik untuk mengisi kedua kode warna sekaligus. Tetap bisa mengetik HEX sendiri.'],['Simulasi','Klik warna siap pakai dan ketik nama (Enter) untuk melihat pratinjau berubah.']],
@@ -6825,6 +6948,23 @@ const OG_DATA = (() => {
   const N = [['Komunitas Kode Malang','kodemalang.id','halo@kodemalang.id'],['Startup Nusantara Hub','',''],['Perempuan Digital ID','perempuandigital.id',''],['Inkubator Brawijaya','','info@inkubub.ac.id'],['Python Indonesia Surabaya','',''],['Data Science Jatim','datajatim.org','admin@datajatim.org'],['Kopi & Kode Bandung','',''],['Akademi Pemimpin Muda','','rizki.akbar@gmail.com'],['Garuda Spark Academy','','academy@garudaspark.id'],['Pemuda Siber Indonesia','','cyber@psi-community.id'],['Web3 Nusantara','',''],['Politeknik Kreatif Malang','polkreatif.ac.id',''],['SMK Digital Batu','',''],['Kasir Cerdas','','partnership@kasircerdas.co.id'],['Kasir Cerdas Academy','','partnership@kasircerdas.co.id'],['Flutter Jawa Timur','',''],['Google Developer Group Malang','gdgmalang.dev','gdg.malang@gmail.com'],['UMKM Naik Kelas','umkmnaikkelas.id','tim@umkmnaikkelas.id'],['Riset Terbuka ID','risetterbuka.id',''],['Komunitas UI/UX Yogya','','uxjogja@gmail.com'],['Founder Ngopi','',''],['Cloud Native Jakarta','cncf-jkt.org',''],['Hub Malang (internal)','','hubmalang@gsih.id'],['Spoke Batu (internal)','','spokebatu@gsih.id'],['Telko Raya Innovation','telkoraya.co.id','innovation@telkoraya.co.id'],['Nusantara Ventures','nusantara.vc','events@nusantara.vc'],['AgriTech Indonesia','',''],['Fintech Muda','fintechmuda.id',''],['Edutech Collective','',''],['Komunitas Game Dev Malang','','gamedev.mlg@gmail.com'],['Women in Data','',''],['Startup Clinic','','klinik@startupclinic.id'],['Akselerator Kampus','',''],['Komunitas Robotik Batu','','']];
   return N.map(([n,w,e],i)=>({name:n, web:w, email:e, phone: i%4===1?'0812-55'+String(1000+i*37).slice(0,4):'', events:(i*7)%5, ig: i%3===0?'@'+n.toLowerCase().replace(/[^a-z]/g,'').slice(0,12):'', initials:n.split(' ').filter(x=>/^[A-Za-z]/.test(x)).slice(0,2).map(x=>x[0]).join('').toUpperCase()}));
 })();
+/* Modal detail generik dengan jejak audit (dibuat / diperbarui + aktor) — Organizer & Residents */
+const AUD_ACT = [['Steven Halim','Core Team'],['Dimas Prakoso','Hub Management'],['Nadia Putri','Hub Management'],['Sistem','otomatis']];
+const auditTrail = (i, kind) => { const a = AUD_ACT[i%2], b = AUD_ACT[(i+1)%3], c = AUD_ACT[i%3];
+  const d1 = `${1+(i*5)%27} ${['Jan','Feb','Mar','Apr','Mei','Jun'][i%6]} 2026, ${String(8+i%9).padStart(2,'0')}.${String((i*13)%60).padStart(2,'0')}`, d2 = `${1+(i*3)%28} ${['Agu','Sep','Okt','Nov'][i%4]} 2026, ${String(9+i%8).padStart(2,'0')}.${String((i*7)%60).padStart(2,'0')}`;
+  return { created:[d1,a], updated:[d2,b], log:[[d2,b,kind==='og'?'Mengubah kontak & logo':'Mengubah status / masa tinggal'],[`${1+(i*2)%27} Jul 2026, 10.20`,c,kind==='og'?'Mengubah deskripsi':'Mengubah role & perusahaan'],[d1,a,'Membuat data']] }; };
+const detailModal = ({label, head, rows, i, kind, closeAttr, editAttr, delAttr}) => { const t = auditTrail(i, kind), who = ([n,r]) => `<b class="font-medium text-neutral-900">${n}</b> <span class="text-neutral-500">· ${r}</span>`;
+  return `<div class="absolute inset-0 z-20 bg-neutral-900/40 flex items-start justify-center p-4 sm:p-5 pt-10" role="dialog" aria-modal="true" aria-label="${label}" data-dlg-view>
+    <div class="bg-white border border-neutral-900 rounded-lg p-5 w-full max-w-lg flex flex-col gap-4 shadow-lg">
+      <div class="flex items-start gap-3">${head}<button type="button" ${closeAttr} class="ml-auto text-lg leading-none" aria-label="Tutup">×</button></div>
+      <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-2 text-sm">${rows.map(([k,v])=>`<dt class="text-neutral-500">${k}</dt><dd class="min-w-0 break-words">${v}</dd>`).join('')}</dl>
+      <div class="border-t border-neutral-200 pt-3 grid gap-3 sm:grid-cols-2 text-xs">
+        <div><p class="font-mono text-[10px] uppercase tracking-wide text-neutral-500 mb-0.5">Dibuat</p><p>${t.created[0]}</p><p>oleh ${who(t.created[1])}</p></div>
+        <div><p class="font-mono text-[10px] uppercase tracking-wide text-neutral-500 mb-0.5">Terakhir diperbarui</p><p>${t.updated[0]}</p><p>oleh ${who(t.updated[1])}</p></div>
+      </div>
+      <details class="text-xs group"><summary class="cursor-pointer underline w-fit">Riwayat perubahan (${t.log.length})</summary><ol class="mt-2 border-l border-neutral-300 ml-1.5 flex flex-col gap-2">${t.log.map(([d,a,x])=>`<li class="pl-3 relative"><span class="absolute -left-[5px] top-1 w-2 h-2 rounded-full bg-neutral-900" aria-hidden="true"></span><p>${x}</p><p class="text-neutral-500">${d} · ${a[0]} (${a[1]})</p></li>`).join('')}</ol></details>
+      <div class="flex flex-wrap gap-3">${btn('Ubah','edit','primary','',editAttr)}${btn('Hapus','delete','ghost','px-1',delAttr)}${btn('Tutup',null,'secondary','sm:ml-auto',closeAttr)}</div>
+    </div></div>`; };
 const ogLogo = (o, cls='w-8 h-8') => `<span class="${cls} shrink-0 rounded-full border border-neutral-400 bg-neutral-100 inline-flex items-center justify-center font-mono text-[10px] font-semibold text-neutral-700" aria-hidden="true">${o.initials}</span>`;
 const ogModal = (mode) => { const edit = mode==='edit', o = edit ? OG_DATA[+state.ogSel] : null;
   return `
@@ -6854,22 +6994,28 @@ const ogPage = (dialog=null) => {
     ${kpi([['Total organizer',fmtN(OG_DATA.length)],['Aktif',fmtN(OG_DATA.filter(o=>o.events).length),'punya ≥ 1 event'],['Event terselenggara',fmtN(OG_DATA.reduce((a,o)=>a+o.events,0)),'tahun 2026'],['Tanpa kontak',fmtN(OG_DATA.filter(o=>!o.email&&!o.phone).length),'perlu dilengkapi']])}
     <div class="relative w-full sm:w-80">${searchIcon}<label for="og_q" class="sr-only">Cari organizer</label><input id="og_q" type="search" data-filter="ogQ" value="${state.ogQ}" placeholder="Cari organizer…" class="w-full border border-neutral-400 rounded pl-9 pr-3 py-2 text-sm bg-white placeholder:text-neutral-400"></div>
     ${!rows.length ? `<div class="border border-dashed border-neutral-400 rounded p-8 text-center text-sm text-neutral-500">Tidak ada organizer yang cocok.</div>`
-      : isMob() ? `<ul class="flex flex-col divide-y divide-neutral-200 border border-neutral-300 rounded">${rows.map((o,i)=>`<li class="px-3 py-3 flex items-start gap-3">${ogLogo(o,'w-10 h-10')}<div class="min-w-0 flex-1"><p class="text-sm font-medium">${o.name}</p><p class="text-xs text-neutral-500 break-all">${o.email||'—'}${o.web?' · '+o.web:''}</p><p class="text-xs mt-0.5"><b class="font-mono">${o.events}</b> event</p></div>${acts(o)}</li>`).join('')}</ul>`
+      : isMob() ? `<ul class="flex flex-col divide-y divide-neutral-200 border border-neutral-300 rounded">${rows.map((o,i)=>`<li class="px-3 py-3 flex items-start gap-3">${ogLogo(o,'w-10 h-10')}<div class="min-w-0 flex-1"><button type="button" data-go="detail" data-set-on-go="ogSel:${OG_DATA.indexOf(o)}" class="text-sm font-medium text-left underline">${o.name}</button><p class="text-xs text-neutral-500 break-all">${o.email||'—'}${o.web?' · '+o.web:''}</p><p class="text-xs mt-0.5"><b class="font-mono">${o.events}</b> event</p></div>${acts(o)}</li>`).join('')}</ul>`
       : `<div class="border border-neutral-300 rounded overflow-x-auto"><table class="w-full text-sm min-w-[600px]"><thead class="bg-neutral-100 text-left"><tr>${['No.','Organizer','Kontak','Website','Event','Aksi'].map((t,i)=>`<th class="px-3 py-2 font-medium text-xs uppercase tracking-wide whitespace-nowrap">${t}${[1,2,4].includes(i)?' <span class="text-neutral-400" aria-hidden="true">↕</span>':''}</th>`).join('')}</tr></thead>
-        <tbody>${rows.map((o,i)=>`<tr class="border-t border-neutral-200"><td class="px-3 py-2 font-mono text-xs text-neutral-500">${start+i}</td><td class="px-3 py-2"><span class="flex items-center gap-2">${ogLogo(o)}<span class="font-medium">${o.name}</span></span></td><td class="px-3 py-2 text-xs break-all">${o.email||'<span class="text-neutral-400">—</span>'}${o.phone?`<br><span class="text-neutral-500">${o.phone}</span>`:''}</td><td class="px-3 py-2 text-xs">${web(o)}</td><td class="px-3 py-2 font-mono text-xs">${o.events}</td><td class="px-2 py-2">${acts(o)}</td></tr>`).join('')}</tbody></table></div>`}
+        <tbody>${rows.map((o,i)=>`<tr class="border-t border-neutral-200"><td class="px-3 py-2 font-mono text-xs text-neutral-500">${start+i}</td><td class="px-3 py-2"><button type="button" data-go="detail" data-set-on-go="ogSel:${OG_DATA.indexOf(o)}" class="flex items-center gap-2 text-left hover:underline">${ogLogo(o)}<span class="font-medium">${o.name}</span></button></td><td class="px-3 py-2 text-xs break-all">${o.email||'<span class="text-neutral-400">—</span>'}${o.phone?`<br><span class="text-neutral-500">${o.phone}</span>`:''}</td><td class="px-3 py-2 text-xs">${web(o)}</td><td class="px-3 py-2 font-mono text-xs">${o.events}</td><td class="px-2 py-2">${acts(o)}</td></tr>`).join('')}</tbody></table></div>`}
     <div class="flex flex-wrap items-center gap-3">
       <div class="flex items-center gap-2 text-sm"><label for="og_rows" class="text-neutral-600">Tampilkan</label><select id="og_rows" data-filter="ogRows" class="border border-neutral-400 rounded px-2 py-1 text-sm bg-white">${['10','25','50','100'].map(n=>`<option ${state.ogRows===n?'selected':''}>${n}</option>`).join('')}</select><span class="text-neutral-600">baris</span></div>
       <span class="text-sm text-neutral-600">${start}–${Math.max(start+rows.length-1,0)} dari ${all.length} · halaman ${page} dari ${pages}</span>
       <div class="flex flex-wrap items-center gap-1 sm:ml-auto">${pagerBar('ogPage', page, pages)}</div>
     </div>
     ${dialog==='add'||dialog==='edit' ? ogModal(dialog) : ''}
+    ${dialog==='detail' ? (() => { const i = +state.ogSel||0, o = OG_DATA[i]; return detailModal({label:'Detail organizer', i, kind:'og', closeAttr:'data-go="list"', editAttr:`data-set-on-go="ogSel:${i}"`, delAttr:`data-set-on-go="ogSel:${i}"`,
+      head:`${ogLogo(o,'w-12 h-12')}<div class="min-w-0"><h3 class="text-lg font-semibold">${o.name}</h3><p class="text-xs text-neutral-500">Organizer · ${o.events} event terselenggara</p></div>`,
+      rows:[['Deskripsi','Komunitas & penyelenggara kegiatan teknologi di Jawa Timur.'],['Email',o.email||'—'],['Telepon',o.phone||'—'],['Website',o.web?`<span class="underline">${o.web} ↗</span>`:'—'],['Instagram',o.ig||'—'],['Event terkait',o.events?`<span class="underline">${o.events} event</span> (terbaru: AI Builders Meetup)`:'Belum ada']] }); })() : ''}
     ${dialog==='delete' ? `<div class="absolute inset-0 z-20 bg-neutral-900/40 flex items-start justify-center p-5 pt-24" role="dialog" aria-modal="true" aria-label="Hapus organizer"><div class="bg-white border border-neutral-900 rounded-lg p-5 w-full max-w-md flex flex-col gap-3 shadow-lg"><div class="flex items-center gap-3">${ogLogo(del,'w-10 h-10')}<h3 class="text-lg font-semibold">Hapus ${del.name}?</h3></div>${del.events?`<p class="text-sm text-neutral-600">Organizer ini terhubung ke <b>${del.events} event</b>. Nama organizer di event tersebut akan dikosongkan. Pertimbangkan menggabungkan ke organizer lain.</p>${select('ogMerge','Pindahkan event ke organizer (opsional)',['— Jangan pindahkan —',...OG_DATA.filter(x=>x!==del).slice(0,8).map(x=>x.name)])}`:'<p class="text-sm text-neutral-600">Organizer ini belum terhubung ke event mana pun.</p>'}<div class="flex gap-3 justify-end">${btn('Batal','list','secondary')}${btn('Hapus','list','primary','','data-set-on-go="ogMsg:del"')}</div></div></div>` : ''}`);
 };
 const UF36 = {
   type:'Internal', name:'Organizer', who:'Core Team (Steven) · Hub Management (Dimas)',
   sim:{label:'Login sebagai', key:'hsRole', options:[['core','Core Team'],['hub','Hub Management']]},
-  order:['list','add','edit','delete'],
+  order:['list','detail','add','edit','delete'],
   screens:{
+    detail:{ title:'Modal detail organizer', url:'gsih.id/konsol/organizer/komunitas-kode-malang', steps:'Detail', actor:'Core Team / Hub Management',
+      notes:[['Akses','Klik nama organizer di tabel / daftar.'],['Isi','Logo, nama, deskripsi, kontak, website, Instagram, event terkait.'],['Audit','Dibuat (tanggal & jam + aktor & role) dan Terakhir diperbarui (tanggal & jam + aktor), plus Riwayat perubahan yang bisa dibuka.'],['Aksi','Ubah, Hapus, Tutup.']],
+      render: () => ogPage('detail') },
     list:{ title:'Daftar organizer', url:'gsih.id/konsol/organizer', steps:'Daftar', actor:'Core Team / Hub Management',
       notes:[['Akses','Sidebar › Ekosistem › Organizer.'],['Tabel','No., Organizer (logo + nama), Kontak (email & telepon), Website (tautan), jumlah Event, Aksi ubah & hapus. Data contoh 34 organizer.'],['Cari','Cari nama / email / website (Enter); 10/25/50/100 baris + pagination.'],['Kaitan','Organizer dipilih di field "Organizer" pada form Create Event (UF-23) dan tampil di halaman event (UF-10).'],['Mobile','Tabel menjadi daftar dengan logo.']],
       render: () => ogPage() },
@@ -6953,25 +7099,31 @@ const rsPage = (dialog=null) => {
     </div>
     <p class="text-xs text-neutral-500">${all.length} resident · ${RS_DATA.filter(r=>r.status==='Aktif').length} aktif</p>
     ${!rows.length ? `<div class="border border-dashed border-neutral-400 rounded p-8 text-center text-sm text-neutral-500">Tidak ada resident yang cocok.</div>`
-      : isMob() ? `<ul class="flex flex-col divide-y divide-neutral-200 border border-neutral-300 rounded">${rows.map((r,i)=>`<li class="px-3 py-3 flex items-start gap-3"><span class="font-mono text-xs text-neutral-500 w-6 shrink-0 pt-0.5">${start+i}</span><div class="min-w-0 flex-1 flex flex-col gap-0.5"><p class="text-sm font-medium">${r.name}${staffTag(r)}</p><p class="text-xs text-neutral-500 break-all">${r.email||'—'}</p><p class="text-xs">${r.role} · ${r.company}</p><div class="flex flex-wrap items-center gap-2 text-xs text-neutral-500"><span>${r.hub}</span>${rsStatusPill(r.status)}</div></div>${acts(r)}</li>`).join('')}</ul>`
+      : isMob() ? `<ul class="flex flex-col divide-y divide-neutral-200 border border-neutral-300 rounded">${rows.map((r,i)=>`<li class="px-3 py-3 flex items-start gap-3"><span class="font-mono text-xs text-neutral-500 w-6 shrink-0 pt-0.5">${start+i}</span><div class="min-w-0 flex-1 flex flex-col gap-0.5"><p class="text-sm font-medium"><button type="button" data-go="detail" data-set-on-go="rsSel:${RS_DATA.indexOf(r)}" class="underline text-left">${r.name}</button>${staffTag(r)}</p><p class="text-xs text-neutral-500 break-all">${r.email||'—'}</p><p class="text-xs">${r.role} · ${r.company}</p><div class="flex flex-wrap items-center gap-2 text-xs text-neutral-500"><span>${r.hub}</span>${rsStatusPill(r.status)}</div></div>${acts(r)}</li>`).join('')}</ul>`
       : `<div class="border border-neutral-300 rounded overflow-x-auto"><table class="w-full text-sm min-w-[540px] [&_td]:align-top"><thead class="bg-neutral-100 text-left"><tr>${['No.','Nama','Role & perusahaan','Hub','Status','Aksi'].map((t,i)=>`<th class="px-3 py-2 font-medium text-xs uppercase tracking-wide whitespace-nowrap">${t}${''}</th>`).join('')}</tr></thead>
-        <tbody>${rows.map((r,i)=>`<tr class="border-t border-neutral-200 ${r.status==='Nonaktif'?'text-neutral-500':''}"><td class="px-3 py-2 font-mono text-xs text-neutral-500">${start+i}</td><td class="px-3 py-2"><span class="font-medium">${r.name}</span>${staffTag(r)}<br><span class="text-[11px] text-neutral-500 break-all">${r.email||'—'}</span></td><td class="px-3 py-2">${r.role}<br><span class="text-[11px] text-neutral-500">${r.company}</span></td><td class="px-3 py-2">${r.hub}<br><span class="text-[11px] text-neutral-500 whitespace-nowrap">sejak ${r.since}</span></td><td class="px-3 py-2">${rsStatusPill(r.status)}</td><td class="px-2 py-2">${acts(r)}</td></tr>`).join('')}</tbody></table></div>`}
+        <tbody>${rows.map((r,i)=>`<tr class="border-t border-neutral-200 ${r.status==='Nonaktif'?'text-neutral-500':''}"><td class="px-3 py-2 font-mono text-xs text-neutral-500">${start+i}</td><td class="px-3 py-2"><button type="button" data-go="detail" data-set-on-go="rsSel:${RS_DATA.indexOf(r)}" class="font-medium text-left hover:underline">${r.name}</button>${staffTag(r)}<br><span class="text-[11px] text-neutral-500 break-all">${r.email||'—'}</span></td><td class="px-3 py-2">${r.role}<br><span class="text-[11px] text-neutral-500">${r.company}</span></td><td class="px-3 py-2">${r.hub}<br><span class="text-[11px] text-neutral-500 whitespace-nowrap">sejak ${r.since}</span></td><td class="px-3 py-2">${rsStatusPill(r.status)}</td><td class="px-2 py-2">${acts(r)}</td></tr>`).join('')}</tbody></table></div>`}
     <div class="flex flex-wrap items-center gap-3">
       <div class="flex items-center gap-2 text-sm"><label for="rs_rows" class="text-neutral-600">Tampilkan</label><select id="rs_rows" data-filter="rsRows" class="border border-neutral-400 rounded px-2 py-1 text-sm bg-white">${['10','25','50','100'].map(n=>`<option ${state.rsRows===n?'selected':''}>${n}</option>`).join('')}</select><span class="text-neutral-600">baris</span></div>
       <span class="text-sm text-neutral-600">${start}–${Math.max(start+rows.length-1,0)} dari ${all.length} · halaman ${page} dari ${pages}</span>
       <div class="flex flex-wrap items-center gap-1 sm:ml-auto">${pagerBar('rsPage', page, pages)}</div>
     </div>
     ${dialog==='add'||dialog==='edit' ? rsModal(dialog) : ''}
+    ${dialog==='detail' ? (() => { const i = +state.rsSel||0, r = RS_DATA[i]; return detailModal({label:'Detail resident', i, kind:'rs', closeAttr:'data-go="list"', editAttr:`data-set-on-go="rsSel:${i}"`, delAttr:`data-set-on-go="rsSel:${i}"`,
+      head:`<span class="w-12 h-12 shrink-0 rounded-full border border-neutral-400 bg-neutral-100 inline-flex items-center justify-center font-mono text-xs font-semibold" aria-hidden="true">${r.name.split(' ').map(x=>x[0]).slice(0,2).join('')}</span><div class="min-w-0"><h3 class="text-lg font-semibold">${r.name}</h3><div class="flex flex-wrap items-center gap-1.5 mt-0.5">${rsStatusPill(r.status)}${r.staff?pill('AKUN STAFF'):r.user?pill('AKUN PENGGUNA'):''}</div></div>`,
+      rows:[['Email',r.email||'—'],['Role',r.role],['Perusahaan',r.company],['Hub',r.hub],['Mulai tinggal',r.since],['Masa tinggal','6 bulan · s.d. '+r.since.replace('2026','2027')],['Sumber data',r.staff?'Akun staff internal':r.user?'Akun pengguna external':'Isi manual']] }); })() : ''}
     ${dialog==='delete' ? `<div class="absolute inset-0 z-20 bg-neutral-900/40 flex items-start justify-center p-5 pt-24" role="dialog" aria-modal="true" aria-label="Hapus resident"><div class="bg-white border border-neutral-900 rounded-lg p-5 w-full max-w-md flex flex-col gap-3 shadow-lg"><h3 class="text-lg font-semibold">Hapus ${del.name} dari Residents?</h3><p class="text-sm text-neutral-600">Kuota benefit Residents berhenti; akun ${del.staff?'staff':'pengguna'} tidak ikut terhapus. Pilih <b>Nonaktifkan</b> bila masa tinggal hanya berakhir.</p><div class="flex flex-wrap gap-3 justify-end">${btn('Batal','list','secondary')}${btn('Nonaktifkan saja','list','secondary','','data-set-on-go="rsMsg:edit"')}${btn('Hapus','list','primary','','data-set-on-go="rsMsg:del"')}</div></div></div>` : ''}`);
 };
 const UF37 = {
   type:'Internal', name:'Residents', who:'Core Team (Steven) · Hub Management (Dimas)',
   sim:{label:'Login sebagai', key:'hsRole', options:[['core','Core Team'],['hub','Hub Management']]},
-  order:['list','add','addUser','edit','delete'],
+  order:['list','detail','add','addUser','edit','delete'],
   screens:{
     list:{ title:'Daftar resident', url:'gsih.id/konsol/residents', steps:'Daftar', actor:'Core Team / Hub Management',
       notes:[['Akses','Sidebar › Ekosistem › Residents.'],['Tabel','No., Nama + email (label AKUN STAFF / AKUN PENGGUNA bila berasal dari akun yang sudah ada), Role & perusahaan, Hub + mulai tinggal, Status (Aktif / Nonaktif), Aksi ubah & hapus.'],['Cari & filter','Cari nama / email / role / perusahaan / hub; filter Hub & Status; 10/25/50/100 baris + pagination.'],['Benefit','Resident aktif mendapat kuota role Residents (Pengaturan › Benefit & Kuota, UF-31).']],
       render: () => rsPage() },
+    detail:{ title:'Modal detail resident', url:'gsih.id/konsol/residents/citra-ayuningtyas', steps:'Detail', actor:'Core Team / Hub Management',
+      notes:[['Akses','Klik nama resident di tabel / daftar.'],['Isi','Nama, status, sumber akun, email, role, perusahaan, Hub, mulai & masa tinggal.'],['Audit','Dibuat & Terakhir diperbarui lengkap dengan tanggal, jam, aktor & role-nya; Riwayat perubahan bisa dibuka.'],['Aksi','Ubah, Hapus, Tutup.']],
+      render: () => rsPage('detail') },
     add:{ title:'Modal tambah resident', url:'gsih.id/konsol/residents?baru', steps:'Tambah', actor:'Core Team / Hub Management',
       notes:[['Sumber data','Pilihan "Isi manual" (Nama*, Email opsional, Role, Perusahaan, Hub*, Status, masa tinggal) , "Dari akun staff" (akun staff internal), atau "Dari akun pengguna" (akun external). Daftar akun disembunyikan sampai pencarian berisi min. 3 huruf (debounce, maks. 5 hasil). Pilih akun, lalu nama, email & jabatan terisi otomatis dan tetap sinkron dengan akun tsb.'],['Simulasi','Klik "Dari akun staff" lalu pilih salah satu staff untuk melihat isian terisi.']],
       render: () => rsPage('add') },
@@ -7756,7 +7908,7 @@ const UF42 = {
   order:['inbox','official','requests','report','compose','composeSent','staff','staffNew'],
   screens:{
     inbox:{ title:'Inbox · Utama', url:'gsih.id/pesan', steps:'Inbox', actor:'Pengguna external',
-      notes:[['Akses','Ikon 💬 di header (sebelah lonceng notifikasi) untuk semua role external yang login.'],['Tab','Utama (percakapan yang sudah terhubung + pesan resmi GSIH) · Permintaan (pesan pertama dari yang belum terhubung).'],['Daftar','Foto, nama, role, cuplikan pesan terakhir, waktu, jumlah belum dibaca; pesan resmi ditandai ✓ OFFICIAL dan disematkan di atas.'],['Percakapan','Bubble pesan, tanda dibaca ✓✓, lampiran 📎 (PDF/gambar, maks. 10 MB), menu ⋮: Lihat profil, Bisukan, Blokir, Laporkan.'],['Mobile','Daftar dulu; ketuk percakapan untuk membuka, ← untuk kembali.']],
+      notes:[['Akses','Ikon 💬 di header (sebelah avatar) untuk semua role external yang login.'],['Tab','Utama (percakapan yang sudah terhubung + pesan resmi GSIH) · Permintaan (pesan pertama dari yang belum terhubung).'],['Daftar','Foto, nama, role, cuplikan pesan terakhir, waktu, jumlah belum dibaca; pesan resmi ditandai ✓ OFFICIAL dan disematkan di atas.'],['Percakapan','Bubble pesan, tanda dibaca ✓✓, lampiran 📎 (PDF/gambar, maks. 10 MB), menu ⋮: Lihat profil, Bisukan, Blokir, Laporkan.'],['Mobile','Daftar dulu; ketuk percakapan untuk membuka, ← untuk kembali.']],
       render: msInbox },
     official:{ title:'Pesan resmi dari Hub', url:'gsih.id/pesan/gsih-hub-malang', steps:'Pesan resmi', actor:'Hub Management → pengguna',
       notes:[['Resmi','Dari Hub / Spoke / Core Team; masuk langsung ke Utama tanpa permintaan, badge ✓ OFFICIAL, pengingat keamanan (GSIH tidak pernah meminta OTP / transfer).'],['Identitas','Atas nama institusi (GSIH Hub Malang); nama staff / Sistem tampil kecil di bawah bubble. Jam layanan ditampilkan.'],['Balas','Pengguna bisa membalas kecuali staff mematikan "Penerima bisa membalas".']],
@@ -7909,7 +8061,7 @@ const ctCarousel = (title, items, more=true) => `
     <div class="flex items-center gap-2"><h2 class="text-lg font-semibold">${title}</h2><span class="font-mono text-xs text-neutral-500">${items.length}</span><span class="ml-auto flex items-center gap-1">${more?btn('Lihat semua','search','ghost','!p-0 text-sm mr-2','data-set-on-go="ctQ:,ctCatF:'+title+'"'):''}<button type="button" class="hidden sm:inline-flex w-8 h-8 rounded-full border border-neutral-400 items-center justify-center" aria-label="Sebelumnya">‹</button><button type="button" class="hidden sm:inline-flex w-8 h-8 rounded-full border border-neutral-900 items-center justify-center" aria-label="Berikutnya">›</button></span></div>
     <div class="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-2 [scrollbar-width:thin]">${items.map(r=>ctCard(r)).join('')}</div>
   </section>`;
-const ctSearchBar = (big=false) => `<form class="relative w-full ${big?'max-w-2xl':''}" onsubmit="return false" role="search"><span class="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500" aria-hidden="true">⌕</span><label for="ct_pq" class="sr-only">Cari konten</label><input id="ct_pq" type="search" data-filter="ctQ" data-go-on-enter="search" value="${state.ctQ||''}" placeholder="Mau belajar apa hari ini? Contoh: pitch deck, legalitas, pemasaran" class="w-full border-2 border-neutral-900 rounded-full pl-9 pr-24 ${big?'py-3 text-base':'py-2 text-sm'} bg-white placeholder:text-neutral-400"><button type="button" data-go="search" onclick="var i=document.getElementById('ct_pq'); if(i) state.ctQ=i.value" class="absolute right-1.5 top-1/2 -translate-y-1/2 bg-neutral-900 text-white rounded-full px-4 ${big?'py-2':'py-1'} text-sm">Cari</button></form>`;
+const ctSearchBar = (big=false) => `<form class="relative w-full max-w-lg" onsubmit="return false" role="search"><span class="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500" aria-hidden="true">⌕</span><label for="ct_pq" class="sr-only">Cari konten</label><input id="ct_pq" type="search" data-filter="ctQ" data-go-on-enter="search" value="${state.ctQ||''}" placeholder="Cari panduan, video, template…" class="w-full border-2 border-neutral-900 rounded-full pl-9 pr-20 ${big?'py-2.5':'py-2'} text-sm bg-white placeholder:text-neutral-400"><button type="button" data-go="search" onclick="var i=document.getElementById('ct_pq'); if(i) state.ctQ=i.value" class="absolute right-1.5 top-1/2 -translate-y-1/2 bg-neutral-900 text-white rounded-full px-4 ${big?'py-1.5':'py-1'} text-sm">Cari</button></form>`;
 const ctIndex = () => {
   const P = CT_DATA.filter(r=>r[7]==='Terbit'), feat = P[+state.ctSlide%3||0] ? [P[0],P[1],P[3]] : [P[0],P[1],P[3]], fi = +state.ctSlide||0, f = feat[fi%3];
   const tf = state.ctTypeF||'Semua', ok = (r) => tf==='Semua' || r[2]===tf;
@@ -7941,16 +8093,26 @@ const ctSearch = () => {
   const sorted = state.ctSort==='Terpopuler' ? [...R].sort((a,b)=>b[6]-a[6]) : R;
   const chip = (k, v, t, n) => `<button type="button" data-set="${k}:${v}" aria-pressed="${state[k]===v||(!state[k]&&v==='Semua')}" class="w-full flex items-center justify-between text-left px-2 py-1.5 rounded text-sm ${(state[k]||'Semua')===v?'bg-neutral-900 text-white':'hover:bg-neutral-100'}"><span>${t}</span><span class="font-mono text-[11px]">${n}</span></button>`;
   const base = P.filter(r=>!ql || r[0].toLowerCase().includes(ql) || r[8].some(t=>t.toLowerCase().includes(ql)) || r[1].toLowerCase().includes(ql));
+  const fType = `<div><p class="text-xs font-mono text-neutral-500 mb-1">TIPE</p>${['Semua','Video','PDF','Artikel','Galeri'].map(t=>chip('ctTypeF',t,t==='Semua'?'Semua tipe':t,base.filter(r=>(t==='Semua'||r[2]===t)&&(cat==='Semua'||r[1]===cat)).length)).join('')}</div>`;
+  const fCat = `<div><p class="text-xs font-mono text-neutral-500 mb-1">KATEGORI</p>${['Semua',...CT_CATS].map(c=>chip('ctCatF',c,c==='Semua'?'Semua kategori':c,base.filter(r=>(c==='Semua'||r[1]===c)&&(tf==='Semua'||r[2]===tf)).length)).join('')}</div>`;
+  const nF = (tf!=='Semua') + (cat!=='Semua');
+  const mobBar = `<div class="flex items-center gap-2 overflow-x-auto [scrollbar-width:none]"><button type="button" data-set="sheet:ct" class="shrink-0 inline-flex items-center gap-1.5 border ${nF?'border-2 border-neutral-900 font-medium':'border-neutral-400'} rounded-full px-3 py-1.5 text-sm" aria-haspopup="dialog">⚙ Filter${nF?` <span class="bg-neutral-900 text-white rounded-full px-1.5 text-[11px] font-mono">${nF}</span>`:''}</button>${tf!=='Semua'?`<button type="button" data-set="ctTypeF:Semua" class="shrink-0 border border-neutral-900 rounded-full px-3 py-1.5 text-xs whitespace-nowrap">${tf} ×</button>`:''}${cat!=='Semua'?`<button type="button" data-set="ctCatF:Semua" class="shrink-0 border border-neutral-900 rounded-full px-3 py-1.5 text-xs whitespace-nowrap">${cat} ×</button>`:''}</div>`;
+  const sheet = isMob() && state.sheet==='ct' ? `<div class="absolute inset-0 z-20 bg-neutral-900/40 flex flex-col justify-end" role="dialog" aria-modal="true" aria-label="Filter materi" data-dlg-view>
+      <div class="bg-white rounded-t-2xl px-4 pt-2 pb-4 flex flex-col gap-4 max-h-[85%] overflow-y-auto shadow-[0_-4px_12px_rgba(0,0,0,.15)]">
+        <span class="mx-auto w-10 h-1 rounded-full bg-neutral-300" aria-hidden="true"></span>
+        <div class="flex items-center gap-2"><h3 class="font-semibold">Filter</h3><button type="button" data-set="ctTypeF:Semua|ctCatF:Semua" class="ml-auto text-sm underline">Reset</button><button type="button" data-set="sheet:none" class="w-7 h-7 rounded-full bg-neutral-100 text-sm" aria-label="Tutup">×</button></div>
+        ${fType}${fCat}
+        <button type="button" data-set="sheet:none" class="sticky bottom-0 w-full bg-neutral-900 text-white rounded py-2.5 text-sm font-medium">Tampilkan ${sorted.length} hasil</button>
+      </div></div>` : '';
   return `${ctHead()}
-  <div class="px-5 py-6 max-w-6xl mx-auto w-full flex flex-col gap-5">
+  <div class="px-5 py-6 max-w-6xl mx-auto w-full flex flex-col gap-5 relative">
+    ${sheet}
     <div class="flex flex-col gap-3">${btn('← Ruang Belajar','index','ghost','!p-0 self-start text-sm','data-set-on-go="ctTypeF:Semua"')}${ctSearchBar()}</div>
+    ${isMob() ? mobBar : ''}
     <p class="text-sm" role="status">${q?`<b>${sorted.length}</b> hasil untuk "<b>${q}</b>"`:`<b>${sorted.length}</b> materi`}${cat!=='Semua'?` di <b>${cat}</b>`:''}</p>
     ${sorted.length ? `
     <div class="grid gap-5 lg:grid-cols-[220px_minmax(0,1fr)] items-start">
-      <aside class="flex flex-col gap-4 ${isMob()?'border border-neutral-300 rounded p-3':''}">
-        <div><p class="text-xs font-mono text-neutral-500 mb-1">TIPE</p>${['Semua','Video','PDF','Artikel','Galeri'].map(t=>chip('ctTypeF',t,t==='Semua'?'Semua tipe':t,base.filter(r=>(t==='Semua'||r[2]===t)&&(cat==='Semua'||r[1]===cat)).length)).join('')}</div>
-        <div><p class="text-xs font-mono text-neutral-500 mb-1">KATEGORI</p>${['Semua',...CT_CATS].map(c=>chip('ctCatF',c,c==='Semua'?'Semua kategori':c,base.filter(r=>(c==='Semua'||r[1]===c)&&(tf==='Semua'||r[2]===tf)).length)).join('')}</div>
-      </aside>
+      ${isMob() ? '' : `<aside class="flex flex-col gap-4">${fType}${fCat}</aside>`}
       <div class="flex flex-col gap-3 min-w-0">
         <div class="flex items-center gap-2 text-sm"><label for="ct_sort" class="text-neutral-600">Urutkan</label><select id="ct_sort" data-filter="ctSort" class="border border-neutral-400 rounded px-2 py-1 text-sm bg-white">${['Paling relevan','Terbaru','Terpopuler'].map(o=>`<option ${state.ctSort===o?'selected':''}>${o}</option>`).join('')}</select></div>
         <ul class="flex flex-col divide-y divide-neutral-200 border border-neutral-300 rounded">${sorted.map(r=>`<li><button type="button" data-go="detail" data-set-on-go="ctSel:${ctFind(r[0])}" class="w-full text-left p-3 flex gap-3 sm:gap-4 hover:bg-neutral-50"><span class="w-28 sm:w-40 shrink-0">${ctCover(r)}</span><span class="min-w-0 flex-1 flex flex-col gap-1"><span class="text-[11px] text-neutral-500">${r[1]} · ${r[3]}</span><span class="text-sm sm:text-base font-medium leading-snug">${ctMark(r[0],q)}</span><span class="hidden sm:block text-xs text-neutral-600">${lines(1,['w-11/12'])}</span><span class="flex flex-wrap gap-1">${r[8].map(t=>`<span class="text-[11px] border ${ql&&t.toLowerCase().includes(ql)?'border-neutral-900 font-semibold':'border-neutral-300'} rounded px-1.5">#${t}</span>`).join('')}</span><span class="text-[11px] text-neutral-500">Tim GSIH ${r[4]==='Core Team'?'':r[4].replace('Hub ','')} · ${r[5]} · ${fmtN(r[6])} dilihat</span></span></button></li>`).join('')}</ul>
@@ -7974,13 +8136,22 @@ const ctDetail = (dialog=null) => {
     Galeri: `${ph('Foto 1 / 24','aspect-video w-full rounded')}<div class="grid grid-cols-6 gap-2">${Array.from({length:6},(_,i)=>`<div class="${i===0?'ring-2 ring-neutral-900':''} rounded">${ph('','aspect-square rounded')}</div>`).join('')}</div>`
   }[T];
   const rel = CT_DATA.filter(x=>x!==r && x[7]==='Terbit' && (x[1]===r[1] || x[8].some(t=>r[8].includes(t)))).slice(0,6);
-  const share = dialog==='share' ? `
+  const slug = 'gsih.id/belajar/'+r[0].toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,32);
+  const share = dialog==='share' && isMob() ? `
+  <div class="absolute inset-0 z-20 bg-neutral-900/40 flex flex-col justify-end" role="dialog" aria-modal="true" aria-label="Bagikan (share sheet perangkat)" data-dlg-view>
+    <div class="bg-white rounded-t-2xl px-4 pt-2 pb-5 flex flex-col gap-4 shadow-[0_-4px_12px_rgba(0,0,0,.15)]">
+      <span class="mx-auto w-10 h-1 rounded-full bg-neutral-300" aria-hidden="true"></span>
+      <p class="font-mono text-[10px] text-neutral-500 text-center -mt-2">SHARE SHEET BAWAAN PERANGKAT (navigator.share)</p>
+      <div class="flex items-center gap-3 border-b border-neutral-200 pb-3">${ph('','w-12 h-12 rounded shrink-0')}<div class="min-w-0 flex-1"><p class="text-sm font-medium line-clamp-1">${r[0]}</p><p class="text-xs text-neutral-500 font-mono truncate">${slug}</p></div><button type="button" data-go="detail" class="w-7 h-7 rounded-full bg-neutral-100 text-sm" aria-label="Tutup">×</button></div>
+      <div class="flex gap-4 overflow-x-auto [scrollbar-width:none] -mx-4 px-4">${['WhatsApp','Telegram','Gmail','LinkedIn','Pesan','Instagram'].map(a=>`<button type="button" class="flex flex-col items-center gap-1 w-14 shrink-0 text-[11px]"><span class="w-12 h-12 rounded-2xl border border-neutral-900 bg-neutral-50 flex items-center justify-center font-mono text-xs">${a.slice(0,2)}</span>${a}</button>`).join('')}</div>
+      <ul class="border border-neutral-200 rounded-xl divide-y divide-neutral-200 text-sm">${[['⧉','Salin tautan'],['⋯','Lainnya']].map(([i,t])=>`<li><button type="button" class="w-full text-left px-3 py-2.5 flex items-center gap-3"><span class="w-5 text-center" aria-hidden="true">${i}</span>${t}</button></li>`).join('')}</ul>
+    </div>
+  </div>` : dialog==='share' ? `
   <div class="absolute inset-0 z-20 bg-neutral-900/40 flex items-start justify-center p-4 pt-20" role="dialog" aria-modal="true" aria-label="Bagikan materi">
     <div class="bg-white border border-neutral-900 rounded w-full max-w-md p-5 flex flex-col gap-4 shadow-[4px_4px_0_0_#171717]">
       <div class="flex items-start gap-2"><div><h3 class="font-semibold">Bagikan materi</h3><p class="text-xs text-neutral-500 line-clamp-1">${r[0]}</p></div><button type="button" data-go="detail" class="ml-auto text-lg leading-none" aria-label="Tutup">×</button></div>
-      <div class="flex gap-2"><input readonly value="gsih.id/belajar/${r[0].toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,32)}" class="flex-1 min-w-0 border border-neutral-400 rounded px-3 py-2 text-sm font-mono bg-neutral-50" aria-label="Tautan konten">${btn('Salin',null,'primary','px-3 py-2 text-sm')}</div>
-      <div class="grid grid-cols-4 gap-2 text-center text-xs">${[['WA','WhatsApp'],['in','LinkedIn'],['X','X'],['@','Email']].map(([a,b])=>`<button type="button" class="flex flex-col items-center gap-1"><span class="w-11 h-11 rounded-full border border-neutral-900 flex items-center justify-center font-mono">${a}</span>${b}</button>`).join('')}</div>
-      <div class="border-t border-neutral-200 pt-3 flex flex-col gap-2"><p class="text-sm font-medium">Kirim ke pengguna GSIH</p><div class="relative">${searchIcon}<input aria-label="Cari pengguna" placeholder="Cari nama (min. 3 huruf)…" class="w-full border border-neutral-400 rounded pl-9 pr-3 py-2 text-sm bg-white placeholder:text-neutral-400"></div><div class="flex gap-3 overflow-x-auto">${['Sari Wulandari','Lina Hartono','Budi Santoso','Willy Santoso'].map(n=>`<button type="button" class="flex flex-col items-center gap-1 text-[11px] w-16 shrink-0"><span class="w-10 h-10 rounded-full border border-neutral-400 bg-neutral-100 flex items-center justify-center font-mono text-xs">${upInit(n)}</span><span class="truncate w-full">${n.split(' ')[0]}</span></button>`).join('')}</div><p class="text-[11px] text-neutral-500">Dikirim sebagai kartu konten di Pesan (UF-42); ke yang belum terhubung masuk sebagai permintaan pesan.</p></div>
+      <div class="flex gap-2"><input readonly value="${slug}" class="flex-1 min-w-0 border border-neutral-400 rounded px-3 py-2 text-sm font-mono bg-neutral-50" aria-label="Tautan konten">${btn('Salin',null,'primary','px-3 py-2 text-sm')}</div>
+      <div class="grid grid-cols-6 gap-2 text-center text-xs">${[['WA','WhatsApp'],['in','LinkedIn'],['X','X'],['@','Email'],['TG','Telegram'],['FB','Facebook']].map(([a,b])=>`<button type="button" class="flex flex-col items-center gap-1"><span class="w-11 h-11 rounded-full border border-neutral-900 flex items-center justify-center font-mono">${a}</span>${b}</button>`).join('')}</div>
     </div>
   </div>` : '';
   return `${ctHead()}
@@ -7989,7 +8160,7 @@ const ctDetail = (dialog=null) => {
     <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] items-start">
       <div class="flex flex-col gap-4 min-w-0">
         <div class="flex flex-col gap-2"><div class="flex flex-wrap items-center gap-2">${ctTypeBadge(T)}<span class="text-xs text-neutral-500">${r[1]}</span></div><h1 class="text-2xl font-semibold leading-tight">${r[0]}</h1><p class="text-sm text-neutral-600">Disusun oleh <b>Tim GSIH ${r[4]==='Core Team'?'Pusat':r[4]}</b> · ${r[5]} · ${r[3]} · ${fmtN(r[6])} dilihat</p></div>
-        <div class="flex flex-wrap gap-2">${btn('↗ Bagikan','share','primary','px-3 py-1.5 text-sm')}${T==='PDF'?btn('⤓ Unduh PDF',null,'secondary','px-3 py-1.5 text-sm'):''}${btn('🔖 Simpan',null,'secondary','px-3 py-1.5 text-sm')}${btn('✉ Kirim ke teman','share','ghost','px-3 py-1.5 text-sm')}</div>
+        <div class="flex flex-wrap gap-2">${btn('↗ Bagikan','share','primary','px-3 py-1.5 text-sm')}${T==='PDF'?btn('⤓ Unduh PDF',null,'secondary','px-3 py-1.5 text-sm'):''}</div>
         ${viewer}
         <section class="flex flex-col gap-2 max-w-2xl"><h2 class="font-semibold">Yang akan Anda pelajari</h2><ul class="text-sm list-disc pl-5 flex flex-col gap-1">${['Poin penting yang perlu disiapkan','Langkah praktis yang bisa langsung dicoba','Contoh nyata dari ekosistem GSIH'].map(t=>`<li>${t}</li>`).join('')}</ul>${lines(3)}<div class="flex flex-wrap gap-1.5 mt-1">${r[8].map(t=>`<button type="button" data-go="search" data-set-on-go="ctQ:${t},ctCatF:Semua" class="text-xs border border-neutral-400 rounded-full px-2.5 py-0.5">#${t}</button>`).join('')}</div></section>
       </div>
@@ -8029,7 +8200,7 @@ const UF44 = {
       notes:[['Tujuan','Materi belajar & panduan dari tim GSIH untuk pengguna external.'],['Akses','Menu "Belajar" di header publik & pengguna login.'],['Atas','RUANG BELAJAR GSIH · "Belajar langsung dari tim GSIH", kolom pencarian "Mau belajar apa hari ini?" + kata kunci yang banyak dipelajari.'],['Carousel utama','Pilihan tim GSIH minggu ini (disorot dari CMS) dengan tombol ‹ ›, titik indikator, CTA Tonton / Baca & Bagikan.'],['Section per kategori','Setiap kategori (Panduan Praktis, Video Belajar, Riset & Wawasan, Belajar dari Alumni, Template Siap Pakai) tampil sebagai carousel horizontal (geser di mobile, ‹ › di desktop) + "Lihat semua".'],['Filter tipe','Chip Semua / Video / PDF / Artikel / Galeri menyaring semua carousel.']],
       render: ctIndex },
     search:{ title:'Hasil pencarian', url:'gsih.id/belajar/cari?q=pitch', steps:'Cari', actor:'Pengunjung',
-      notes:[['Simulasi','Ketik kata kunci lalu Enter / Cari (contoh: pitch, UMKM, legal, video). Pencarian di judul, tag & kategori.'],['Hasil','Jumlah hasil, kata kunci disorot di judul & tag, cover + tipe, kategori, ukuran, penerbit, tanggal, jumlah dilihat.'],['Filter & urut','Tipe & kategori dengan jumlah per opsi; urutkan Paling relevan / Terbaru / Terpopuler.']],
+      notes:[['Filter mobile','Di mobile, sidebar Tipe & Kategori diganti tombol "⚙ Filter" (jumlah filter aktif) + chip filter aktif yang bisa dihapus (×). Tombol membuka bottom sheet: Tipe, Kategori, Reset, dan "Tampilkan n hasil".'],['Simulasi','Ketik kata kunci lalu Enter / Cari (contoh: pitch, UMKM, legal, video). Pencarian di judul, tag & kategori.'],['Hasil','Jumlah hasil, kata kunci disorot di judul & tag, cover + tipe, kategori, ukuran, penerbit, tanggal, jumlah dilihat.'],['Filter & urut','Tipe & kategori dengan jumlah per opsi; urutkan Paling relevan / Terbaru / Terpopuler.']],
       render: () => { if (state.ctQ==null) state.ctQ='pitch'; return ctSearch(); } },
     searchEmpty:{ title:'Pencarian tanpa hasil', url:'gsih.id/belajar/cari?q=blockchain', steps:'Tanpa hasil', actor:'Pengunjung',
       notes:[['Kosong','Pesan tidak ada hasil + saran (cek ejaan, kata lebih umum, hapus filter, usulkan topik ke tim GSIH), kata kunci alternatif, dan carousel "Mulai belajar dari sini".']],
@@ -8041,7 +8212,7 @@ const UF44 = {
       notes:[['PDF','Viewer di halaman (navigasi, zoom, layar penuh) + tombol Unduh PDF bila diizinkan di CMS.']],
       render: () => { state.ctSel='0'; return ctDetail(); } },
     share:{ title:'Bagikan konten (modal)', url:'gsih.id/belajar/cara-pitching-3-menit', steps:'Bagikan', actor:'Pengunjung / pengguna login',
-      notes:[['Bagikan','Salin tautan, WhatsApp, LinkedIn, X, Email.'],['Ke pengguna GSIH','Cari & pilih pengguna; dikirim sebagai kartu konten di Pesan (UF-42), permintaan pesan bila belum terhubung.']],
+      notes:[['Tombol','Satu tombol "↗ Bagikan" (tombol Simpan & "Kirim ke teman" dihapus). PDF tetap punya "⤓ Unduh PDF".'],['Mobile','Memanggil share sheet bawaan perangkat (Web Share API / navigator.share): pratinjau judul & tautan, aplikasi (WhatsApp, Telegram, Gmail, LinkedIn, Pesan, …), Salin tautan. Lihat di mode Mobile.'],['Desktop','Browser desktop umumnya tidak punya share sheet, jadi tampil modal: salin tautan, WhatsApp, LinkedIn, X, Email, Telegram, Facebook.']],
       render: () => ctDetail('share') }
   }
 };
@@ -8268,16 +8439,96 @@ const UF45 = {
   }
 };
 
+/* ======================================================================
+   UF-46 · Lupa kata sandi — Publik (participant & partner)
+   ====================================================================== */
+const fpCard = (inner) => `${appHeader(`<span class="text-sm text-neutral-600 hidden sm:inline">Ingat kata sandi?</span>${btn('Masuk','login','ghost','px-2 py-1 text-sm')}`)}
+  ${page(`<div class="border border-neutral-300 rounded p-6 flex flex-col gap-4">${inner}</div>`,'max-w-md')}`;
+const fpIcon = (t) => `<span class="w-12 h-12 rounded-full border-2 border-neutral-900 flex items-center justify-center text-xl" aria-hidden="true">${t}</span>`;
+const UF46 = {
+  type:'Publik', name:'Lupa kata sandi', who:'Pengguna publik terdaftar (participant & PIC partner)',
+  sim:{label:'Simulasi email', key:'fpCase', options:[['ok','Email terdaftar'],['none','Email tidak terdaftar']]},
+  order:['login','request','sent','email','reset','done','expired'],
+  screens:{
+    login:{ title:'Halaman masuk', url:'gsih.id/masuk', steps:'Masuk', actor:'Pengguna publik',
+      notes:[['Akses','Tautan "Lupa kata sandi?" di bawah field kata sandi pada halaman Masuk (semua role publik).']],
+      render: () => fpCard(`
+        <div><h2 class="text-xl font-semibold">Masuk ke GSIH</h2><p class="text-sm text-neutral-600">Gunakan akun yang Anda daftarkan.</p></div>
+        ${field('fpLgEmail','Email','email','','','rani@panen.id')}
+        ${field('fpLgPass','Kata sandi','password','','','••••••••')}
+        <div class="flex items-center justify-between text-sm"><label class="flex items-center gap-2"><input type="checkbox" class="accent-neutral-900" checked> Ingat saya</label><button type="button" data-go="request" class="underline font-medium">Lupa kata sandi?</button></div>
+        ${btn('Masuk',null,'primary','w-full')}`) },
+    request:{ title:'Lupa kata sandi: masukkan email', url:'gsih.id/lupa-kata-sandi', steps:'Minta tautan', actor:'Pengguna publik',
+      notes:[['Field','Email akun (terisi otomatis dari halaman Masuk bila sudah diketik).'],['Privasi','Pesan konfirmasi selalu sama, baik email terdaftar atau tidak, agar orang lain tidak bisa mengecek email mana yang punya akun.'],['Batas','Maks. 3 permintaan per 15 menit per email; setelah itu tombol nonaktif sementara.'],['Login Google/LinkedIn','Akun yang mendaftar lewat Google/LinkedIn tidak punya kata sandi; email berisi ajakan masuk dengan akun tersebut.']],
+      render: () => fpCard(`
+        <button type="button" data-go="login" class="text-sm underline self-start">← Kembali ke Masuk</button>
+        <div><h2 class="text-xl font-semibold">Lupa kata sandi?</h2><p class="text-sm text-neutral-600">Masukkan email akun Anda. Kami akan mengirim tautan untuk membuat kata sandi baru.</p></div>
+        ${field('fpEmail','Email','email','nama@email.com','',state.fpCase==='none'?'rani.p@gmail.com':'rani@panen.id')}
+        ${btn('Kirim tautan reset','sent','primary','w-full')}
+        <p class="text-xs text-neutral-500">Tidak punya akses ke email ini lagi? <span class="underline">Hubungi Hub terdekat</span>.</p>`) },
+    sent:{ title:'Cek email', url:'gsih.id/lupa-kata-sandi/terkirim', steps:'Cek email', actor:'Pengguna publik',
+      notes:[['Pesan','Sama untuk email terdaftar maupun tidak (lihat simulasi). Email yang tidak terdaftar tidak menerima apa pun.'],['Kirim ulang','Aktif setelah hitung mundur 60 detik.'],['Ganti email','Kembali ke langkah sebelumnya.']],
+      render: () => fpCard(`
+        ${fpIcon('✉')}
+        <div><h2 class="text-xl font-semibold">Cek email Anda</h2><p class="text-sm text-neutral-600">Jika <b class="text-neutral-900">${state.fpCase==='none'?'rani.p@gmail.com':'rani@panen.id'}</b> terdaftar di GSIH, kami sudah mengirim tautan untuk membuat kata sandi baru. Tautan berlaku 60 menit.</p></div>
+        <ul class="text-xs text-neutral-600 list-disc pl-4 flex flex-col gap-1"><li>Cek folder Spam / Promosi bila tidak ada di Kotak masuk.</li><li>Pastikan email yang dimasukkan sudah benar.</li></ul>
+        <div class="flex flex-wrap items-center gap-3 text-sm"><button type="button" disabled class="px-3 py-1.5 rounded border border-neutral-300 text-neutral-400">Kirim ulang (00:42)</button>${btn('Ganti email','request','ghost','px-1 text-sm')}</div>
+        ${state.fpCase==='ok' ? btn('Buka email (simulasi) →','email','secondary','w-full') : `<p class="text-xs bg-neutral-100 rounded px-3 py-2">Simulasi: email tidak terdaftar, jadi tidak ada email yang dikirim. Pesan di atas tetap sama.</p>`}`) },
+    email:{ title:'Email reset kata sandi', url:'mail.example.com/inbox', steps:'Email', actor:'Pengguna publik', when:()=>state.fpCase==='ok',
+      notes:[['Isi','Sapaan, tombol "Buat kata sandi baru", masa berlaku 60 menit, info perangkat/waktu permintaan, dan pesan bila bukan Anda yang meminta.'],['Sekali pakai','Tautan hanya bisa dipakai sekali; permintaan baru membatalkan tautan lama.']],
+      render: () => `
+      <div class="flex min-h-[560px]">
+        ${sideNav(['Kotak masuk','Berbintang','Terkirim','Draf'],'Kotak masuk')}
+        <div class="flex-1 min-w-0 p-5">
+          <p class="font-mono text-xs text-neutral-500 mb-1">Dari: GSIH &lt;noreply@gsih.id&gt;</p>
+          <h2 class="text-lg font-semibold mb-4">Atur ulang kata sandi akun GSIH Anda</h2>
+          <div class="border border-neutral-300 rounded p-5 max-w-lg flex flex-col gap-4">
+            <div class="flex items-center gap-2">${ph('','w-7 h-7 rounded-sm')}<span class="font-semibold">GSIH</span></div>
+            <p class="text-sm">Halo Rani,</p>
+            <p class="text-sm text-neutral-600">Kami menerima permintaan untuk mengatur ulang kata sandi akun <b class="text-neutral-900">rani@panen.id</b>. Klik tombol di bawah untuk membuat kata sandi baru.</p>
+            <div>${btn('Buat kata sandi baru','reset')}</div>
+            <p class="text-xs text-neutral-500">Tautan berlaku 60 menit dan hanya bisa dipakai sekali. Diminta 12 Nov 2026, 13.40 WIB dari Chrome · Malang.</p>
+            <p class="text-xs text-neutral-500 border-t border-neutral-200 pt-3">Bukan Anda yang meminta? Abaikan email ini; kata sandi Anda tidak berubah.</p>
+          </div>
+        </div>
+      </div>` },
+    reset:{ title:'Buat kata sandi baru', url:'gsih.id/atur-ulang-kata-sandi?token=…', steps:'Kata sandi baru', actor:'Pengguna publik', when:()=>state.fpCase==='ok',
+      notes:[['Field','Kata sandi baru + konfirmasi, tombol tampilkan/sembunyikan.'],['Syarat','Min. 8 karakter, huruf besar & kecil, angka; tidak boleh sama dengan kata sandi lama. Checklist berubah ✓ saat terpenuhi.'],['Keamanan','Opsi "Keluar dari semua perangkat lain" (default dicentang).']],
+      render: () => { const rule = (t, ok) => `<li class="flex items-center gap-2 ${ok?'':'text-neutral-500'}"><span class="w-4 h-4 rounded-full ${ok?'bg-neutral-900 text-white':'border border-neutral-400'} text-[10px] flex items-center justify-center" aria-hidden="true">${ok?'✓':''}</span>${t}<span class="sr-only">${ok?' (terpenuhi)':' (belum)'}</span></li>`;
+        return fpCard(`
+        <div><h2 class="text-xl font-semibold">Buat kata sandi baru</h2><p class="text-sm text-neutral-600">Untuk akun <b class="text-neutral-900">rani@panen.id</b></p></div>
+        <div class="flex flex-col gap-1"><label for="fpNew" class="text-sm font-medium">Kata sandi baru</label><div class="flex border border-neutral-400 rounded bg-white"><input id="fpNew" type="password" value="Panen2026" class="flex-1 min-w-0 px-3 py-2 text-sm bg-transparent"><button type="button" class="px-3 text-xs underline" aria-label="Tampilkan kata sandi">Tampilkan</button></div></div>
+        ${meter('Kekuatan',70,'Kuat')}
+        <ul class="text-xs flex flex-col gap-1">${rule('Minimal 8 karakter',true)}${rule('Huruf besar & huruf kecil',true)}${rule('Minimal 1 angka',true)}${rule('Berbeda dari kata sandi lama',true)}</ul>
+        ${field('fpNew2','Ulangi kata sandi baru','password','','','Panen2026')}
+        <label class="flex items-center gap-2 text-sm"><input type="checkbox" checked class="accent-neutral-900"> Keluar dari semua perangkat lain</label>
+        ${btn('Simpan kata sandi','done','primary','w-full')}`); } },
+    done:{ title:'Kata sandi berhasil diubah', url:'gsih.id/atur-ulang-kata-sandi/berhasil', steps:'Berhasil', actor:'Pengguna publik', when:()=>state.fpCase==='ok',
+      notes:[['Setelah simpan','Sesi di perangkat lain diakhiri (bila dicentang) dan email notifikasi "Kata sandi Anda telah diubah" dikirim.'],['CTA','Masuk dengan kata sandi baru.']],
+      render: () => fpCard(`
+        ${fpIcon('✓')}
+        <div><h2 class="text-xl font-semibold">Kata sandi berhasil diubah</h2><p class="text-sm text-neutral-600">Silakan masuk dengan kata sandi baru Anda. Kami juga mengirim email konfirmasi ke rani@panen.id.</p></div>
+        ${btn('Masuk sekarang','login','primary','w-full')}`) },
+    expired:{ title:'Tautan tidak valid / kedaluwarsa', url:'gsih.id/atur-ulang-kata-sandi?token=…', steps:'Tautan kedaluwarsa', actor:'Pengguna publik',
+      notes:[['Kondisi','Tautan lewat 60 menit, sudah dipakai, atau digantikan permintaan yang lebih baru.'],['Aksi','Minta tautan baru (kembali ke langkah 02).']],
+      render: () => fpCard(`
+        ${fpIcon('!')}
+        <div><h2 class="text-xl font-semibold">Tautan sudah tidak berlaku</h2><p class="text-sm text-neutral-600">Tautan reset kata sandi berlaku 60 menit dan hanya bisa dipakai sekali. Minta tautan baru untuk melanjutkan.</p></div>
+        ${btn('Minta tautan baru','request','primary','w-full')}
+        ${btn('Kembali ke Masuk','login','ghost','w-full')}`) }
+  }
+};
+
 const FLOW_DEFS = { 'UF-01':UF01, 'UF-02':UF02, 'UF-03':UF03, 'UF-04':UF04, 'UF-05':UF05, 'UF-06':UF06,
   'UF-07':UF07, 'UF-08':UF08, 'UF-09':UF09, 'UF-10':UF10, 'UF-11':UF11, 'UF-12':UF12,
   'UF-13':UF13, 'UF-14':UF14, 'UF-15':UF15, 'UF-16':UF16, 'UF-17':UF17, 'UF-18':UF18,
-  'UF-19':UF19, 'UF-20':UF20, 'UF-21':UF21, 'UF-22':UF22, 'UF-23':UF23, 'UF-24':UF24, 'UF-25':UF25, 'UF-26':UF26, 'UF-27':UF27, 'UF-28':UF28, 'UF-29':UF29, 'UF-30':UF30, 'UF-31':UF31, 'UF-33':UF33, 'UF-34':UF34, 'UF-35':UF35, 'UF-36':UF36, 'UF-37':UF37, 'UF-38':UF38, 'UF-39':UF39, 'UF-40':UF40, 'UF-42':UF42, 'UF-43':UF43, 'UF-44':UF44, 'UF-45':UF45, 'UF-41':UF41,
+  'UF-19':UF19, 'UF-20':UF20, 'UF-21':UF21, 'UF-22':UF22, 'UF-23':UF23, 'UF-24':UF24, 'UF-25':UF25, 'UF-26':UF26, 'UF-27':UF27, 'UF-28':UF28, 'UF-29':UF29, 'UF-30':UF30, 'UF-31':UF31, 'UF-33':UF33, 'UF-34':UF34, 'UF-35':UF35, 'UF-36':UF36, 'UF-37':UF37, 'UF-38':UF38, 'UF-39':UF39, 'UF-40':UF40, 'UF-42':UF42, 'UF-43':UF43, 'UF-44':UF44, 'UF-45':UF45, 'UF-46':UF46, 'UF-41':UF41,
   ...UF01_CHILDREN, ...UF02_CHILDREN, ...UF18_CHILDREN };
 
 /* ===== Pengelompokan sidebar: 2 grup besar → sub-grup per tujuan pengguna → UF → turunan (children) ===== */
 const NAV_GROUPS = [
   {name:'Publik (External)', subs:[
-    ['Akun & Onboarding',['UF-01','UF-02','UF-14']],
+    ['Akun & Onboarding',['UF-01','UF-02','UF-14','UF-46']],
     ['Program & Mentoring',['UF-03','UF-04','UF-45']],
     ['Event & Kegiatan',['UF-10','UF-13','UF-15','UF-16']],
     ['Lowongan & Kemitraan',['UF-05','UF-06','UF-11']],
@@ -8307,24 +8558,43 @@ const visibleOrder = () => F().order.filter(k=>!F().screens[k].when || F().scree
 const curKey = () => { const v=visibleOrder(); let k=state.screen[state.flow]; if(!k || !v.includes(k)) k=state.screen[state.flow]=v[0]; return k; };
 
 function renderNav(){
+  const groupOf = (id) => { const pid = id.split('-').slice(0,2).join('-'); return NAV_GROUPS.findIndex(g=>g.subs.some(([,ids])=>ids.includes(pid))); };
+  if (state.navFlow!==state.flow) { state.navFlow = state.flow; if (!state.navQ) state.navTab = String(Math.max(groupOf(state.flow),0)); }
+  const esc = (t) => String(t).replace(/"/g,'&quot;');
+  const hay = (id) => { const f = FLOW_DEFS[id]; return [id, flowName(id), (FLOWS.find(x=>x[0]===id)||[])[1]||'', f?f.who||'':'', f?Object.values(f.screens).map(x=>x.title+' '+(x.actor||'')).join(' '):''].join(' ').toLowerCase(); };
   const item = (id, child) => {
-    const on = id===state.flow, ready = !!FLOW_DEFS[id];
-    return `<button type="button" ${ready?`data-flow="${id}"`:'disabled'} class="w-full text-left rounded px-2 py-1.5 ${child?'pl-3 border-l border-neutral-300 rounded-l-none':''} ${on?'bg-neutral-900 text-white':ready?'text-neutral-900 hover:bg-neutral-100':'text-neutral-400 cursor-not-allowed'}" ${on?'aria-current="true"':''}>
-      <span class="font-mono text-[11px] ${on?'text-neutral-300':'text-neutral-500'}">${id}</span>
-      <span class="block ${child?'text-[13px]':'text-sm'} leading-snug">${flowName(id)}</span></button>`;
+    const on = id===state.flow, ready = !!FLOW_DEFS[id], name = flowName(id), code = child ? id.split('-').pop() : id;
+    return `<button type="button" ${ready?`data-flow="${id}"`:'disabled'} data-navitem data-hay="${esc(hay(id))}" title="${esc(id+' · '+name)}" class="text-left rounded px-2 py-1 flex items-baseline gap-2 min-w-0 ${child?'ml-[3.1rem] border-l border-neutral-300 rounded-l-none':''} ${on?'bg-neutral-900 text-white':ready?'text-neutral-900 hover:bg-neutral-100':'text-neutral-400 cursor-not-allowed'}" ${on?'aria-current="true"':''}>
+      <span class="font-mono text-[11px] shrink-0 ${child?'':'w-[2.6rem]'} ${on?'text-neutral-300':'text-neutral-500'}">${code}</span><span class="truncate ${child?'text-[13px]':'text-sm'}">${name}</span></button>`;
   };
-  const list = NAV_GROUPS.map(g=>`
-    <details class="group mb-3" open>
-      <summary class="cursor-pointer list-none flex items-center gap-2 font-semibold text-sm py-1"><span class="font-mono text-xs transition-transform group-open:rotate-90" aria-hidden="true">▸</span>${g.name}<span class="ml-auto font-mono text-[11px] text-neutral-500">${g.subs.reduce((n,x)=>n+x[1].length,0)} UF</span></summary>
-      ${g.subs.map(([sn,ids])=>`<div class="mt-2"><p class="font-mono text-[10px] uppercase tracking-wider text-neutral-500 px-2 mb-1">${sn}</p>
-        <div class="flex flex-col gap-0.5">${ids.map(id=>item(id)+(CHILDREN[id]?`<div class="ml-3 mt-0.5 mb-1 flex flex-col gap-0.5">${CHILDREN[id].map(c=>item(c,true)).join('')}</div>`:'')).join('')}</div></div>`).join('')}
-    </details>`).join('');
+  const panel = (g, gi) => `<div data-navpanel="${gi}">
+      <p data-navpanelhead class="hidden font-semibold text-xs mt-3 mb-1 px-2">${g.name}</p>
+      ${g.subs.map(([sn,ids])=>`<div data-navsub class="mt-3"><p class="font-mono text-[10px] uppercase tracking-wider text-neutral-500 px-2 mb-1">${sn}</p>
+        <div class="flex flex-col gap-0.5">${ids.map(id=>item(id)+(CHILDREN[id]?CHILDREN[id].map(c=>item(c,true)).join(''):'')).join('')}</div></div>`).join('')}
+    </div>`;
+  const tabs = `<div class="grid grid-cols-2 border border-neutral-400 rounded overflow-hidden text-sm" role="tablist" aria-label="Kelompok flow" data-navtabs>${NAV_GROUPS.map((g,gi)=>{ const n = g.subs.reduce((a,x)=>a+x[1].length,0), on = state.navTab===String(gi); return `<button type="button" role="tab" data-navtab="${gi}" aria-selected="${on}" class="px-2 py-1.5 ${gi?'border-l border-neutral-400':''} ${on?'bg-neutral-900 text-white font-medium':'bg-white hover:bg-neutral-100'}">${g.name.split(' ')[0]} <span class="font-mono text-[11px] ${on?'text-neutral-300':'text-neutral-500'}">${n}</span></button>`; }).join('')}</div>`;
+  const search = `<div class="relative mb-2"><label for="navQ" class="sr-only">Cari user flow</label><span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-500 text-sm" aria-hidden="true">⌕</span><input id="navQ" type="search" autocomplete="off" value="${esc(state.navQ||'')}" placeholder="Cari flow / layar…" class="peer w-full border border-neutral-400 rounded pl-7 pr-7 py-1.5 text-sm bg-white placeholder:text-neutral-400"><kbd class="hidden peer-placeholder-shown:block absolute right-2 top-1/2 -translate-y-1/2 font-mono text-[10px] border border-neutral-300 rounded px-1 text-neutral-500" aria-hidden="true">/</kbd></div>`;
+  const list = `${search}${tabs}<p id="navInfo" class="hidden text-xs text-neutral-500 px-2 mt-1" role="status"></p>${NAV_GROUPS.map(panel).join('')}`;
   const opts = NAV_GROUPS.map(g=>g.subs.map(([sn,ids])=>`<optgroup label="${g.name.split(' ')[0]} · ${sn}">${ids.map(id=>`<option value="${id}" ${id===state.flow?'selected':''}>${id} ${flowName(id)}</option>`+(CHILDREN[id]||[]).map(c=>`<option value="${c}" ${c===state.flow?'selected':''}>  └ ${c} ${flowName(c)}</option>`).join('')).join('')}</optgroup>`).join('')).join('');
   $('flowNav').className = 'block';
   $('flowNav').innerHTML = `
     <label for="flowSelect" class="sr-only">Pilih user flow</label>
     <select id="flowSelect" class="lg:hidden w-full border border-neutral-400 rounded px-3 py-2 text-sm bg-white">${opts}</select>
     <div class="hidden lg:block">${list}</div>`;
+  navFilter();
+}
+function navFilter(){
+  const nav = $('flowNav'); if(!nav) return;
+  const q = (state.navQ||'').trim().toLowerCase(), terms = q.split(/\s+/).filter(Boolean);
+  let hits = 0;
+  nav.querySelectorAll('[data-navpanel]').forEach(p=>{
+    p.querySelector('[data-navpanelhead]').classList.toggle('hidden', !q);
+    let pHits = 0;
+    p.querySelectorAll('[data-navsub]').forEach(sb=>{ let n=0; sb.querySelectorAll('[data-navitem]').forEach(b=>{ const ok = !terms.length || terms.every(t=>b.dataset.hay.includes(t)); b.hidden=!ok; if(ok) n++; }); sb.hidden = !n; pHits += n; });
+    p.hidden = q ? !pHits : p.dataset.navpanel!==state.navTab; hits += pHits;
+  });
+  const tb = nav.querySelector('[data-navtabs]'); if (tb) tb.classList.toggle('hidden', !!q);
+  const info = $('navInfo'); if (info) { info.classList.toggle('hidden', !q); info.textContent = q ? (hits ? `${hits} hasil untuk "${state.navQ.trim()}" · Esc untuk hapus` : `Tidak ada flow untuk "${state.navQ.trim()}"`) : ''; }
 }
 function renderHeader(){
   const f=F();
@@ -8389,6 +8659,11 @@ function setViewport(v){
 $('vpDesktop').onclick=()=>setViewport('desktop');
 $('vpMobile').onclick=()=>setViewport('mobile');
 document.addEventListener('change',e=>{ if(e.target.id==='flowSelect') openFlow(e.target.value); });
+document.addEventListener('input',e=>{ if(e.target.id==='navQ'){ state.navQ=e.target.value; navFilter(); } });
+document.addEventListener('keydown',e=>{
+  if(e.key==='/' && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')){ const q=$('navQ'); if(q && q.offsetParent){ e.preventDefault(); q.focus(); q.select(); } }
+  if(e.key==='Escape' && e.target.id==='navQ'){ state.navQ=''; e.target.value=''; navFilter(); }
+});
 
 /* ===== Unduh layar sebagai PNG — hanya tampil di Claude (butuh capability downloads) ===== */
 let DL = null;
@@ -8440,6 +8715,7 @@ const ACTIONS = {
 document.addEventListener('click',e=>{
   /* close an open ⋮ menu when clicking outside it */
   if(state.bgMenu!=='none' && !e.target.closest('[data-menu]')){ state.bgMenu='none'; if(!e.target.closest('[data-go],[data-set],[data-flow],[data-action]')){ render(); return; } }
+  const nt=e.target.closest('[data-navtab]'); if(nt){ state.navTab=nt.dataset.navtab; state.navQ=''; renderNav(); return; }
   const fl=e.target.closest('[data-flow]'); if(fl){ if(fl.dataset.setOnGo){ fl.dataset.setOnGo.split(',').forEach(p=>{ const [k,v]=p.split(':'); state[k]=v; }); } if(fl.dataset.flowScreen) state.screen[fl.dataset.flow]=fl.dataset.flowScreen; openFlow(fl.dataset.flow); return; }
   const a=e.target.closest('[data-action]'); if(a){ ACTIONS[a.dataset.action](); return; }
   const ec=e.target.closest('[data-ec]'); if(ec){ const v=ec.dataset.ec, sel=new Set(state.ecSel||[]), vis=[...document.querySelectorAll('#screen [data-ec^="t"]')].map(x=>+x.dataset.ec.slice(1)); state.ecMsg='none';
